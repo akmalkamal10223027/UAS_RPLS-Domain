@@ -1,0 +1,198 @@
+# DompetKu
+
+Lini Produk Aplikasi Pencatat Keuangan Pribadi Berbasis Web dengan Paket Gratis, Standar, dan Platinum.
+
+DompetKu membantu pengguna mencatat pemasukan dan pengeluaran serta memantau saldo. Satu basis kode menghasilkan tiga produk yang dibedakan lewat file konfigurasi.
+
+> **Status:** tahap perancangan. README ini menjadi acuan pengodean; kode dan deployment belum tersedia.
+
+## Anggota Kelompok 3 (IF - VIII - A)
+
+| Nama | NIM |
+|---|---|
+| Ahmad Fakih | 10223060 |
+| Akmal Kamaludin | 10223027 |
+| Mia Rosmiati | 10223015 |
+
+## Link Produk
+
+| Konfigurasi | File | Link |
+|---|---|---|
+| Gratis | `config/gratis.json` | Belum tersedia |
+| Standar | `config/standar.json` | Belum tersedia |
+| Platinum | `config/platinum.json` | Belum tersedia |
+
+## Peran Pengguna
+
+- **User:** mencatat dan memantau keuangan sendiri.
+- **Admin:** menentukan email yang boleh masuk ke tiap paket. Admin tidak dapat melihat data keuangan User.
+
+Email yang belum didaftarkan Admin tidak bisa masuk. Satu email hanya memiliki satu paket.
+
+## Fitur per Paket
+
+| Fitur | Gratis | Standar | Platinum |
+|---|:---:|:---:|:---:|
+| Daftar dan login | ✓ | ✓ | ✓ |
+| Kelola akses email (Admin) | ✓ | ✓ | ✓ |
+| Catat pemasukan dan pengeluaran | ✓ | ✓ | ✓ |
+| Saldo dan riwayat | ✓ | ✓ | ✓ |
+| Kategori bawaan | ✓ | ✓ | ✓ |
+| Kategori buatan sendiri | - | ✓ | ✓ |
+| Anggaran bulanan | - | ✓ | ✓ |
+| Grafik pengeluaran | - | ✓ | ✓ |
+| Ekspor CSV | - | ✓ | ✓ |
+| Ekspor PDF | - | - | ✓ |
+| Target tabungan | - | - | ✓ |
+| Peringatan anggaran | - | - | ✓ |
+
+## Teknologi (usulan)
+
+| Bagian | Pilihan |
+|---|---|
+| Web dan API | Next.js (App Router) dengan TypeScript |
+| Database | PostgreSQL (Neon atau Supabase) |
+| ORM | Prisma |
+| Login | Email dan kata sandi (bcrypt), sesi dengan cookie httpOnly |
+| Grafik | Recharts |
+| Ekspor PDF | jsPDF |
+| Pengujian | Vitest |
+| Hosting | Vercel, tiga proyek dari satu repositori |
+
+## Struktur Folder
+
+```text
+config/            gratis.json, standar.json, platinum.json
+prisma/            schema.prisma, seed.ts
+src/app/           halaman dan route API
+src/features/      auth, akses, transaksi, kategori, anggaran,
+                   grafik, ekspor, tabungan, peringatan
+src/lib/           database, sesi, pemeriksaan fitur
+tests/             pengujian, diberi nama sesuai ID kebutuhan
+docs/              SRS dan dokumentasi
+```
+
+## Konfigurasi Produk
+
+`config/standar.json`:
+
+```json
+{
+  "paket": "standar",
+  "fitur": ["kategori_kustom", "anggaran", "grafik", "ekspor_csv"]
+}
+```
+
+- `gratis.json` berisi `"fitur": []`.
+- `platinum.json` menambahkan `ekspor_pdf`, `target_tabungan`, dan `peringatan`.
+- Fitur inti selalu aktif.
+- `peringatan` membutuhkan `anggaran`; `ekspor_pdf` membutuhkan `grafik`. Aplikasi gagal dijalankan jika aturan ini dilanggar.
+- Fitur yang nonaktif disembunyikan di tampilan **dan ditolak di API** (403).
+
+## Kebutuhan Fungsional
+
+| ID | Kebutuhan | Paket |
+|---|---|---|
+| FR-AUT-01 | User mendaftar dan login hanya jika emailnya aktif dan sesuai paket | Semua |
+| FR-AKS-01 | Admin menambah, mengubah paket, dan menonaktifkan akses email | Semua |
+| FR-TRX-01 | User menambah, mengubah, dan menghapus transaksi | Semua |
+| FR-SAL-01 | User melihat saldo dan riwayat | Semua |
+| FR-KAT-01 | Sistem menyediakan kategori bawaan | Semua |
+| FR-KAT-02 | User membuat kategori sendiri | Standar, Platinum |
+| FR-ANG-01 | User menetapkan anggaran bulanan per kategori | Standar, Platinum |
+| FR-GRF-01 | User melihat grafik pengeluaran | Standar, Platinum |
+| FR-EKS-01 | User mengekspor transaksi ke CSV | Standar, Platinum |
+| FR-EKS-02 | User mengekspor laporan ke PDF | Platinum |
+| FR-TAB-01 | User membuat target dan mencatat setoran | Platinum |
+| FR-PRG-01 | Sistem memberi peringatan pada 80% dan 100% anggaran | Platinum |
+
+## Aturan Bisnis
+
+- Saldo = total pemasukan - total pengeluaran.
+- Nominal dalam Rupiah dan harus lebih dari 0.
+- Jenis transaksi harus sama dengan jenis kategorinya.
+- Satu anggaran per User, kategori, bulan, dan tahun.
+- Setoran tabungan tidak mengubah saldo.
+- User hanya dapat mengakses datanya sendiri.
+- Admin tidak dapat melihat data keuangan User.
+- Akses diperiksa di setiap permintaan, sehingga penonaktifan langsung berlaku.
+
+## Database
+
+Ketiga produk memakai satu database.
+
+| Tabel | Kolom utama |
+|---|---|
+| admin | id, nama, email, password_hash |
+| akses_email | email (unik), paket, aktif, tanggal_diberikan, admin_id |
+| pengguna | id, nama, email (unik), password_hash |
+| kategori | id, nama, jenis, pengguna_id (kosong = bawaan) |
+| transaksi | id, pengguna_id, kategori_id, jenis, jumlah, tanggal, catatan |
+| anggaran | id, pengguna_id, kategori_id, bulan, tahun, batas_nominal |
+| peringatan | id, anggaran_id, ambang_persen, tanggal_muncul, sudah_dibaca |
+| target_tabungan | id, pengguna_id, nama, nominal_target, tenggat |
+| setoran_tabungan | id, target_id, tanggal, nominal |
+
+## API
+
+| Metode | Endpoint | Fungsi |
+|---|---|---|
+| POST | `/api/auth/register`, `/api/auth/login`, `/api/auth/logout` | Akun dan sesi |
+| GET, POST, PATCH | `/api/admin/akses` | Kelola akses email (Admin) |
+| GET, POST, PATCH, DELETE | `/api/transaksi` | Transaksi |
+| GET | `/api/saldo` | Saldo |
+| GET, POST | `/api/kategori` | Kategori |
+| GET, POST | `/api/anggaran` | Anggaran |
+| GET | `/api/grafik` | Data grafik |
+| GET | `/api/ekspor?format=csv` atau `format=pdf` | Ekspor |
+| GET, POST | `/api/tabungan` | Target dan setoran |
+| GET, PATCH | `/api/peringatan` | Peringatan |
+
+## Halaman
+
+`/login`, `/register`, `/dashboard`, `/transaksi`, `/kategori`, `/anggaran`, `/laporan`, `/tabungan`, `/admin/akses`
+
+## Menjalankan Secara Lokal
+
+Kebutuhan: Node.js versi LTS dan PostgreSQL. Perintah ini berlaku setelah kode dibuat.
+
+```bash
+git clone URL_REPOSITORI
+cd dompetku
+npm install
+cp .env.example .env
+npx prisma migrate dev
+npx prisma db seed
+npm run dev
+```
+
+Isi `.env`:
+
+```env
+DATABASE_URL=postgresql://user:password@localhost:5432/dompetku
+SESSION_SECRET=ganti_dengan_teks_acak
+PRODUCT=gratis
+```
+
+Untuk mengganti produk, ubah `PRODUCT` menjadi `gratis`, `standar`, atau `platinum`, lalu jalankan ulang. Jangan commit file `.env`.
+
+## Akun Demo (rencana)
+
+Akun ini belum aktif. Kata sandi akan dicantumkan setelah deployment.
+
+| Peran | Email | Paket |
+|---|---|---|
+| Admin | admin@dompetku.test | Semua |
+| User | gratis@dompetku.test | Gratis |
+| User | standar@dompetku.test | Standar |
+| User | platinum@dompetku.test | Platinum |
+
+## Isi Folder `docs/` (rencana)
+
+| Path | Isi |
+|---|---|
+| `docs/SRS.pdf` | Spesifikasi kebutuhan perangkat lunak |
+| `docs/arsitektur/` | Diagram komponen atau deployment dan teknologi |
+| `docs/planning/` | Rencana iterasi, pembagian tugas, dan progres |
+| `docs/api/` | Dokumentasi API atau modul utama |
+| `docs/penggunaan-ai/` | Model, tools, prompt, verifikasi, dan refleksi |
