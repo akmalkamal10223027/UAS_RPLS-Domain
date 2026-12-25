@@ -1,0 +1,12 @@
+{
+  "paket": "platinum",
+  "fitur": [
+    "kategori_kustom",
+    "anggaran",
+    "grafik",
+    "ekspor_csv",
+    "ekspor_pdf",
+    "target_tabungan",
+    "peringatan"
+  ]
+}

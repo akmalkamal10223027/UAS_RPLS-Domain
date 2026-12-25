@@ -1,0 +1,12 @@
+// Fase 0: koneksi dan generator saja.
+// Model data (admin, akses_email, pengguna, kategori, transaksi, anggaran,
+// peringatan, target_tabungan, setoran_tabungan) ditambahkan pada Fase 1.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}

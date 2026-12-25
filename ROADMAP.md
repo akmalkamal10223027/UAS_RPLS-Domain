@@ -1,0 +1,124 @@
+# Roadmap Implementasi DompetKu
+
+Roadmap ini menerjemahkan kebutuhan di [README.md](./README.md) menjadi fase implementasi berurutan. Selesaikan kriteria tiap fase sebelum melanjutkan ke fase berikutnya. Durasi dan pembagian tugas belum ditetapkan agar dapat disesuaikan dengan kapasitas tim.
+
+## Fase 0 — Persiapan dan fondasi proyek
+
+**Tujuan:** menyiapkan struktur kerja dan keputusan teknis sebelum membangun fitur.
+
+- [ ] Buat aplikasi Next.js App Router dengan TypeScript sesuai usulan README.
+- [ ] Siapkan dependensi Prisma, PostgreSQL, bcrypt, dan Vitest.
+- [ ] Susun struktur awal `config/`, `prisma/`, `src/features/`, `src/lib/`, `tests/`, dan `docs/`.
+- [ ] Tambahkan `.env.example`, `.gitignore`, dan skrip pengembangan, pengujian, serta build.
+- [ ] Tetapkan validasi konfigurasi produk dan aturan dependensi fitur.
+
+**Hasil:** proyek dapat dijalankan secara lokal, konfigurasi lingkungan terdokumentasi, dan tiga konfigurasi paket tersedia.
+
+**Kriteria selesai:** `gratis`, `standar`, dan `platinum` dapat dipilih melalui `PRODUCT`; konfigurasi yang melanggar aturan dependensi ditolak saat aplikasi dimulai.
+
+## Fase 1 — Skema data dan akses database
+
+**Tujuan:** membangun penyimpanan bersama untuk ketiga produk.
+
+- [ ] Rancang model Prisma untuk admin, akses email, pengguna, kategori, transaksi, anggaran, peringatan, target tabungan, dan setoran.
+- [ ] Tambahkan relasi, batasan unik, tipe nominal/tanggal, serta indeks yang diperlukan.
+- [ ] Buat migrasi awal dan mekanisme seed kategori bawaan serta admin awal.
+- [ ] Pastikan akses ke PostgreSQL menggunakan konfigurasi lingkungan.
+
+**Hasil:** skema database terversi dan data awal dapat dibuat ulang dengan seed.
+
+**Kriteria selesai:** migrasi berhasil pada database kosong dan seed dapat dijalankan tanpa membuat data duplikat yang tidak diinginkan.
+
+## Fase 2 — Autentikasi, sesi, dan administrasi akses
+
+**Tujuan:** memastikan hanya email yang diizinkan dapat menggunakan akun sesuai paketnya.
+
+- [ ] Implementasikan pendaftaran, login, dan logout; simpan kata sandi sebagai hash bcrypt.
+- [ ] Terapkan sesi menggunakan cookie `httpOnly` dan `SESSION_SECRET`.
+- [ ] Implementasikan middleware/helper untuk membaca sesi dan memeriksa peran.
+- [ ] Buat API dan halaman admin untuk menambah, mengubah paket, serta menonaktifkan akses email.
+- [ ] Validasi bahwa satu email hanya memiliki satu paket dan pendaftaran hanya berhasil jika email aktif serta paketnya cocok.
+- [ ] Terapkan pemeriksaan akses pada setiap permintaan agar penonaktifan berlaku segera.
+
+**Hasil:** alur autentikasi user dan pengelolaan akses admin berfungsi.
+
+**Kriteria selesai:** email yang tidak diizinkan atau dinonaktifkan tidak dapat mendaftar/login; user tidak dapat mengakses endpoint admin; admin tidak dapat membaca data keuangan user.
+
+## Fase 3 — Fitur inti keuangan (semua paket)
+
+**Tujuan:** menyediakan pencatatan transaksi dan ringkasan dasar.
+
+- [ ] Implementasikan kategori bawaan pemasukan dan pengeluaran.
+- [ ] Implementasikan tambah, ubah, hapus, dan daftar transaksi.
+- [ ] Validasi nominal lebih dari nol dan jenis transaksi harus cocok dengan jenis kategori.
+- [ ] Implementasikan saldo sebagai total pemasukan dikurangi total pengeluaran.
+- [ ] Buat dashboard dan halaman transaksi dengan riwayat milik user yang sedang login.
+- [ ] Terapkan pemeriksaan kepemilikan pada semua operasi data.
+
+**Hasil:** alur utama mencatat dan memantau pemasukan/pengeluaran tersedia di seluruh paket.
+
+**Kriteria selesai:** saldo dan riwayat sesuai transaksi; user tidak dapat membaca atau mengubah data user lain; seluruh validasi bisnis diuji.
+
+## Fase 4 — Fitur paket Standar
+
+**Tujuan:** membuka fitur tambahan untuk paket Standar dan Platinum.
+
+- [ ] Implementasikan kategori buatan user.
+- [ ] Implementasikan anggaran bulanan per kategori, dengan satu anggaran per user, kategori, bulan, dan tahun.
+- [ ] Implementasikan agregasi data grafik pengeluaran.
+- [ ] Implementasikan ekspor transaksi ke CSV.
+- [ ] Periksa fitur pada tampilan dan API berdasarkan konfigurasi paket; endpoint fitur nonaktif harus menolak permintaan dengan HTTP 403.
+
+**Hasil:** seluruh fitur Standar tersedia bagi Standar dan Platinum, tetapi tidak bagi Gratis.
+
+**Kriteria selesai:** pengguna Gratis tidak dapat membuka atau memanggil fitur berbayar; ekspor CSV dan angka grafik sesuai data yang dimiliki user.
+
+## Fase 5 — Fitur paket Platinum
+
+**Tujuan:** melengkapi fitur khusus Platinum.
+
+- [ ] Implementasikan ekspor laporan PDF.
+- [ ] Implementasikan target tabungan dan pencatatan setoran.
+- [ ] Pastikan setoran tabungan tidak mengubah saldo transaksi.
+- [ ] Implementasikan peringatan anggaran saat pemakaian mencapai 80% dan 100%, termasuk daftar dan penandaan sudah dibaca.
+- [ ] Periksa bahwa fitur Platinum tersembunyi dan ditolak di API pada paket Gratis dan Standar.
+
+**Hasil:** fitur Platinum lengkap tanpa mengubah perhitungan saldo dan transaksi inti.
+
+**Kriteria selesai:** PDF memuat laporan yang benar; target dan setoran terisolasi per user; peringatan muncul pada ambang yang ditentukan dan tidak bocor lintas user.
+
+## Fase 6 — Integrasi, pengujian, dan keamanan aplikasi
+
+**Tujuan:** memvalidasi sistem secara menyeluruh sebelum deployment.
+
+- [ ] Tambahkan pengujian unit untuk aturan bisnis, konfigurasi paket, validasi, dan perhitungan saldo.
+- [ ] Tambahkan pengujian API untuk autentikasi, otorisasi peran, kepemilikan data, serta respons 403.
+- [ ] Uji alur utama user dan admin untuk masing-masing paket.
+- [ ] Periksa penanganan input tidak valid, sesi kedaluwarsa, akses nonaktif, dan data kosong.
+- [ ] Jalankan lint, pemeriksaan tipe, seluruh tes, serta build produksi; selesaikan kegagalan sebelum rilis.
+
+**Hasil:** perilaku inti dan perbedaan paket terverifikasi secara otomatis.
+
+**Kriteria selesai:** semua pemeriksaan CI lokal lulus dan tidak ada jalur API yang melewati pemeriksaan sesi, kepemilikan, atau fitur paket.
+
+## Fase 7 — Dokumentasi dan deployment
+
+**Tujuan:** merilis tiga produk dari satu repositori dengan database bersama.
+
+- [ ] Lengkapi panduan setup lokal, variabel lingkungan, migrasi, seed, dan pilihan `PRODUCT`.
+- [ ] Dokumentasikan API, arsitektur, dan panduan penggunaan; siapkan isi `docs/` sesuai README.
+- [ ] Buat PostgreSQL di Railway dan siapkan `DATABASE_URL` yang dapat diakses aplikasi Vercel.
+- [ ] Terapkan migrasi dan seed awal pada database produksi dengan prosedur yang aman.
+- [ ] Deploy tiga proyek Vercel dari repositori yang sama dengan `PRODUCT` berbeda.
+- [ ] Atur `SESSION_SECRET` terpisah/kuat dan rahasia lain melalui pengaturan environment platform; jangan commit `.env`.
+- [ ] Jalankan smoke test untuk login, akses paket, transaksi, serta endpoint fitur berbayar pada setiap deployment.
+
+**Hasil:** tiga deployment aktif dengan satu basis kode dan database bersama.
+
+**Kriteria selesai:** ketiga URL produk dapat diakses; konfigurasi paket tiap deployment benar; smoke test lulus dan tidak ada rahasia di repositori.
+
+## Urutan dependensi
+
+`Fase 0 → Fase 1 → Fase 2 → Fase 3 → Fase 4 → Fase 5 → Fase 6 → Fase 7`
+
+Pengujian dapat ditambahkan bersamaan dengan setiap fase, lalu Fase 6 menjadi gerbang verifikasi integrasi sebelum rilis. Perubahan skema atau fitur yang belum direncanakan perlu diperbarui pada README dan roadmap agar kebutuhan tetap konsisten.

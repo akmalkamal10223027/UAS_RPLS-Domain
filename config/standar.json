@@ -1,0 +1,4 @@
+{
+  "paket": "standar",
+  "fitur": ["kategori_kustom", "anggaran", "grafik", "ekspor_csv"]
+}

@@ -51,13 +51,13 @@ Email yang belum didaftarkan Admin tidak bisa masuk. Satu email hanya memiliki s
 | Bagian | Pilihan |
 |---|---|
 | Web dan API | Next.js (App Router) dengan TypeScript |
-| Database | PostgreSQL (Neon atau Supabase) |
+| Database | PostgreSQL di Railway |
 | ORM | Prisma |
 | Login | Email dan kata sandi (bcrypt), sesi dengan cookie httpOnly |
 | Grafik | Recharts |
 | Ekspor PDF | jsPDF |
 | Pengujian | Vitest |
-| Hosting | Vercel, tiga proyek dari satu repositori |
+| Hosting aplikasi | Vercel, tiga proyek dari satu repositori |
 
 ## Struktur Folder
 
@@ -175,6 +175,26 @@ PRODUCT=gratis
 ```
 
 Untuk mengganti produk, ubah `PRODUCT` menjadi `gratis`, `standar`, atau `platinum`, lalu jalankan ulang. Jangan commit file `.env`.
+
+## Deployment (rencana)
+
+**Railway (database)**
+
+1. Buat proyek baru dan tambahkan PostgreSQL.
+2. Salin URL koneksi publik (`DATABASE_PUBLIC_URL`). URL internal tidak bisa diakses dari Vercel.
+3. Dari komputer lokal, pakai URL itu sebagai `DATABASE_URL`, lalu jalankan `npx prisma migrate deploy` dan `npx prisma db seed`.
+
+**Vercel (aplikasi)**
+
+Impor repositori yang sama sebanyak tiga kali, lalu isi variabel berikut di tiap proyek:
+
+| Proyek | `PRODUCT` |
+|---|---|
+| dompetku-gratis | `gratis` |
+| dompetku-standar | `standar` |
+| dompetku-platinum | `platinum` |
+
+Setiap proyek juga memerlukan `DATABASE_URL` (URL publik Railway) dan `SESSION_SECRET`.
 
 ## Akun Demo (rencana)
 

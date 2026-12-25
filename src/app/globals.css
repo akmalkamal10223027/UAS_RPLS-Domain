@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Token dari dsain.md. Satu sumber warna untuk CSS dan Tailwind. */
+:root {
+  --bg: #f7f5f0;
+  --surface: #ffffff;
+  --surface-subtle: #f1eee7;
+  --ink: #1b1f1c;
+  --ink-muted: #5c625d;
+  --border: #dedad2;
+  --border-strong: #bdb7ab;
+  --accent: #0f5c52;
+  --accent-hover: #0b4840;
+  --income: #1d6a4a;
+  --expense: #9a3b2b;
+  --warning: #8a5a00;
+  --warning-bg: #fbf3e2;
+  --danger-bg: #fbede9;
+  --focus: #0f5c52;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--ink);
+  }
+
+  body {
+    font-family: var(--font-ui), system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .num {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .amount-mono {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
