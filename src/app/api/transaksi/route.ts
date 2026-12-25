@@ -15,6 +15,7 @@ import {
 } from '@/lib/transaction-validation';
 import { adalahObjek } from '@/lib/auth-validation';
 import { prisma } from '@/lib/prisma';
+import { rentangDariBulan } from '@/lib/report-period';
 
 function asTanggal(date: Date): string {
   return date.toISOString().slice(0, 10);
@@ -78,26 +79,63 @@ export async function GET(request: Request) {
     return jsonTanpaCache({ error: 'Jenis transaksi tidak valid.' }, { status: 400 });
   }
 
+  const adaBulan = url.searchParams.has('bulan');
   const bulan = url.searchParams.get('bulan');
-  if (bulan && !/^\d{4}-(0[1-9]|1[0-2])$/u.test(bulan)) {
+  if (adaBulan && (!bulan || !rentangDariBulan(bulan))) {
     return jsonTanpaCache({ error: 'Filter bulan harus berformat YYYY-MM.' }, { status: 400 });
+  }
+  const adaDari = url.searchParams.has('dari');
+  const adaHingga = url.searchParams.has('hingga');
+  const dari = url.searchParams.get('dari');
+  const hingga = url.searchParams.get('hingga');
+  if ((adaDari || adaHingga) && adaBulan) {
+    return jsonTanpaCache({ error: 'Pilih filter bulan atau rentang tanggal, jangan keduanya.' }, { status: 400 });
+  }
+  const tanggalDari = dari ? validasiTanggal(dari) : null;
+  const tanggalHingga = hingga ? validasiTanggal(hingga) : null;
+  if ((adaDari || adaHingga) && (!tanggalDari || !tanggalHingga || tanggalDari > tanggalHingga)) {
+    return jsonTanpaCache({ error: 'Rentang tanggal tidak valid.' }, { status: 400 });
   }
   const pencarian = url.searchParams.get('q')?.trim() ?? '';
   if (pencarian.length > 100) {
     return jsonTanpaCache({ error: 'Pencarian maksimal 100 karakter.' }, { status: 400 });
   }
+  const kategoriId = url.searchParams.get('kategoriId')?.trim() ?? '';
+  if (kategoriId.length > 100) {
+    return jsonTanpaCache({ error: 'Filter kategori tidak valid.' }, { status: 400 });
+  }
+  if (kategoriId) {
+    const kategori = await prisma.kategori.findFirst({
+      where: {
+        id: kategoriId,
+        OR: [{ penggunaId: null }, { penggunaId: pengguna.id }],
+      },
+      select: { id: true },
+    });
+    if (!kategori) {
+      return jsonTanpaCache({ error: 'Filter kategori tidak ditemukan.' }, { status: 400 });
+    }
+  }
 
   let tanggalMulai: Date | undefined;
   let tanggalAkhir: Date | undefined;
   if (bulan) {
-    const [tahun, nomorBulan] = bulan.split('-').map(Number);
-    tanggalMulai = new Date(Date.UTC(tahun, nomorBulan - 1, 1));
-    tanggalAkhir = new Date(Date.UTC(tahun, nomorBulan, 1));
+    const rentangBulan = rentangDariBulan(bulan);
+    if (!rentangBulan) {
+      return jsonTanpaCache({ error: 'Filter bulan harus berformat YYYY-MM.' }, { status: 400 });
+    }
+    tanggalMulai = rentangBulan.mulai;
+    tanggalAkhir = rentangBulan.sebelumAkhir;
+  } else if (tanggalDari && tanggalHingga) {
+    tanggalMulai = tanggalDari;
+    tanggalAkhir = new Date(tanggalHingga);
+    tanggalAkhir.setUTCDate(tanggalAkhir.getUTCDate() + 1);
   }
 
   const transaksi = await prisma.transaksi.findMany({
     where: {
       penggunaId: pengguna.id,
+      ...(kategoriId ? { kategoriId } : {}),
       ...(jenis ? { jenis } : {}),
       ...(tanggalMulai && tanggalAkhir
         ? { tanggal: { gte: tanggalMulai, lt: tanggalAkhir } }

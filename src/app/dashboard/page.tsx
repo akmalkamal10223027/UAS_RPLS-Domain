@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Paket } from '@prisma/client';
 import { LogoutButton } from '@/app/ui/logout-button';
+import { ProductNavigation } from '@/app/ui/product-navigation';
 import { ambilSesiAktif } from '@/lib/auth-session';
 import { ringkasanKeuangan } from '@/lib/transaction-summary';
 
@@ -36,6 +37,8 @@ export default async function DashboardPage() {
           <LogoutButton />
         </div>
       </header>
+
+      <ProductNavigation />
 
       <section aria-label="Ringkasan keuangan" className="mt-6 border-b border-line bg-surface px-4 py-5 sm:px-6">
         <h2 className="text-xs font-medium text-ink-muted">Saldo saat ini</h2>

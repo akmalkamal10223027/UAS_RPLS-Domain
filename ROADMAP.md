@@ -69,15 +69,17 @@ Roadmap ini menerjemahkan kebutuhan di [README.md](./README.md) menjadi fase imp
 
 **Tujuan:** membuka fitur tambahan untuk paket Standar dan Platinum.
 
-- [ ] Implementasikan kategori buatan user.
-- [ ] Implementasikan anggaran bulanan per kategori, dengan satu anggaran per user, kategori, bulan, dan tahun.
-- [ ] Implementasikan agregasi data grafik pengeluaran.
-- [ ] Implementasikan ekspor transaksi ke CSV.
-- [ ] Periksa fitur pada tampilan dan API berdasarkan konfigurasi paket; endpoint fitur nonaktif harus menolak permintaan dengan HTTP 403.
+- [x] Implementasikan kategori buatan user.
+- [x] Implementasikan anggaran bulanan per kategori, dengan satu anggaran per user, kategori, bulan, dan tahun.
+- [x] Implementasikan agregasi data grafik pengeluaran.
+- [x] Implementasikan ekspor transaksi ke CSV.
+- [x] Periksa fitur pada tampilan dan API berdasarkan konfigurasi paket; endpoint fitur nonaktif harus menolak permintaan dengan HTTP 403.
 
 **Hasil:** seluruh fitur Standar tersedia bagi Standar dan Platinum, tetapi tidak bagi Gratis.
 
 **Kriteria selesai:** pengguna Gratis tidak dapat membuka atau memanggil fitur berbayar; ekspor CSV dan angka grafik sesuai data yang dimiliki user.
+
+**Implementasi:** halaman kategori, anggaran, dan laporan hanya ditampilkan pada paket yang mengaktifkan fiturnya. API kategori mendukung kategori buatan per User dan mencegah penghapusan jika masih digunakan transaksi atau anggaran. Anggaran bulanan di-upsert per User/kategori/bulan/tahun, hanya untuk kategori pengeluaran yang dapat diakses User, dan menampilkan pemakaian serta ambang 80%/100%. Laporan menghitung total per periode dan menampilkan delapan kategori pengeluaran teratas serta agregat kategori lain; klik kategori membuka daftar transaksi dengan filter periode. Ekspor CSV memuat ringkasan dan rincian transaksi, mengutip nilai dan mencegah formula injection. Filter transaksi mendukung kategori dan rentang tanggal. Endpoint kategori, anggaran, grafik, dan CSV mengembalikan HTTP 403 jika fitur nonaktif. Validasi periode, batas paket, isolasi User, agregasi, dan keamanan CSV diuji. Migrasi PostgreSQL dan uji end-to-end masih perlu dijalankan pada database terkonfigurasi.
 
 ## Fase 5 — Fitur paket Platinum
 

@@ -4,7 +4,7 @@ Lini Produk Aplikasi Pencatat Keuangan Pribadi Berbasis Web dengan Paket Gratis,
 
 DompetKu membantu pengguna mencatat pemasukan dan pengeluaran serta memantau saldo. Satu basis kode menghasilkan tiga produk yang dibedakan lewat file konfigurasi.
 
-> **Status:** Fase 0–3 telah diimplementasikan: fondasi produk, skema data, autentikasi, administrasi akses email, pencatatan transaksi, dan ringkasan saldo. Fase 4 dan seterusnya belum dikerjakan; migrasi database lokal dan deployment belum diverifikasi.
+> **Status:** Fase 0–4 telah diimplementasikan: fondasi produk, autentikasi, administrasi akses email, transaksi, anggaran, laporan, dan ekspor CSV. Migrasi database lokal dan deployment belum diverifikasi.
 
 ## Anggota Kelompok 3 (IF - VIII - A)
 
@@ -142,16 +142,18 @@ Ketiga produk memakai satu database.
 | GET, POST, PATCH | `/api/admin/akses` | Kelola akses email (Admin) |
 | GET, POST, PATCH, DELETE | `/api/transaksi` | Transaksi |
 | GET | `/api/saldo` | Saldo |
-| GET, POST | `/api/kategori` | Kategori |
+| GET, POST, DELETE | `/api/kategori` | Kategori |
 | GET, POST | `/api/anggaran` | Anggaran |
-| GET | `/api/grafik` | Data grafik |
-| GET | `/api/ekspor?format=csv` atau `format=pdf` | Ekspor |
+| GET | `/api/laporan` | Ringkasan dan agregasi grafik |
+| GET | `/api/laporan/csv` | Ekspor laporan CSV |
 | GET, POST | `/api/tabungan` | Target dan setoran |
 | GET, PATCH | `/api/peringatan` | Peringatan |
 
 Endpoint autentikasi menerima JSON `nama`, `email`, dan `kataSandi` untuk pendaftaran; login menerima `email` dan `kataSandi`. Admin mengelola akses melalui JSON `email` dan `paket` (`gratis`, `standar`, atau `platinum`); PATCH juga menerima `aktif` berupa boolean. Sesi memakai cookie `httpOnly`, dan sesi User diperiksa terhadap status serta paket akses pada setiap permintaan.
 
-API transaksi menerima `jenis` (`pemasukan`/`pengeluaran`), nominal Rupiah bulat positif, `kategoriId`, tanggal `YYYY-MM-DD`, dan `catatan` opsional. PATCH memerlukan `id`; DELETE menerima `id` pada query string. GET dapat difilter dengan `jenis`, `bulan=YYYY-MM`, dan `q`. API saldo menghitung semua transaksi milik User, tidak hanya bulan berjalan.
+API transaksi menerima `jenis` (`pemasukan`/`pengeluaran`), nominal Rupiah bulat positif, `kategoriId`, tanggal `YYYY-MM-DD`, dan `catatan` opsional. PATCH memerlukan `id`; DELETE menerima `id` pada query string. GET dapat difilter dengan `jenis`, `bulan=YYYY-MM`, `dari` dan `hingga` (`YYYY-MM-DD`), `kategoriId`, serta `q`. API saldo menghitung semua transaksi milik User, tidak hanya bulan berjalan.
+
+Kategori buatan menerima `nama` (maksimal 40 karakter) dan `jenis`; kategori yang dipakai transaksi atau anggaran tidak dapat dihapus. Anggaran menerima `kategoriId`, `bulan` (1–12), `tahun`, dan `batasNominal` bulat positif; mengirim ulang kategori/periode yang sama memperbarui batasnya. Laporan menerima `bulan=YYYY-MM` atau pasangan `dari`/`hingga`; unduhan CSV memakai filter periode yang sama. Semua fitur berbayar diperiksa dari konfigurasi paket, dan API fitur nonaktif membalas HTTP 403.
 
 ## Halaman
 

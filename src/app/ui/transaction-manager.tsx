@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { type FormEvent, useEffect, useState } from 'react';
 
 type Jenis = 'pemasukan' | 'pengeluaran';
-type Filter = { jenis: string; bulan: string; q: string };
+type Filter = { jenis: string; bulan: string; dari: string; hingga: string; q: string; kategoriId: string };
 type Kategori = { id: string; nama: string; jenis: Jenis };
 type Transaksi = {
   id: string;
@@ -72,7 +72,12 @@ function parameterFilter(filter: Filter): URLSearchParams {
   const params = new URLSearchParams();
   if (filter.jenis) params.set('jenis', filter.jenis);
   if (filter.bulan) params.set('bulan', filter.bulan);
+  if (filter.dari && filter.hingga) {
+    params.set('dari', filter.dari);
+    params.set('hingga', filter.hingga);
+  }
   if (filter.q.trim()) params.set('q', filter.q.trim());
+  if (filter.kategoriId) params.set('kategoriId', filter.kategoriId);
   return params;
 }
 
@@ -410,7 +415,7 @@ export function TransactionManager({
 
       <section className="mt-8">
         <h2 className="text-base font-semibold">Riwayat transaksi</h2>
-        <div className="mt-3 grid gap-3 sm:grid-cols-[180px_180px_1fr]">
+        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <div>
             <label className="sr-only" htmlFor="filter-jenis">Filter jenis</label>
             <select
@@ -429,10 +434,44 @@ export function TransactionManager({
             <input
               className="w-full rounded-md border border-line bg-surface px-3 py-2"
               id="filter-bulan"
-              onChange={(event) => setFilter((current) => ({ ...current, bulan: event.target.value }))}
+              onChange={(event) => setFilter((current) => ({ ...current, bulan: event.target.value, dari: '', hingga: '' }))}
               type="month"
               value={filter.bulan}
             />
+          </div>
+          <div>
+            <label className="sr-only" htmlFor="filter-dari">Tanggal awal</label>
+            <input
+              className="w-full rounded-md border border-line bg-surface px-3 py-2"
+              id="filter-dari"
+              onChange={(event) => setFilter((current) => ({ ...current, bulan: '', dari: event.target.value }))}
+              type="date"
+              value={filter.dari}
+            />
+          </div>
+          <div>
+            <label className="sr-only" htmlFor="filter-hingga">Tanggal akhir</label>
+            <input
+              className="w-full rounded-md border border-line bg-surface px-3 py-2"
+              id="filter-hingga"
+              onChange={(event) => setFilter((current) => ({ ...current, bulan: '', hingga: event.target.value }))}
+              type="date"
+              value={filter.hingga}
+            />
+          </div>
+          <div>
+            <label className="sr-only" htmlFor="filter-kategori">Filter kategori</label>
+            <select
+              className="w-full rounded-md border border-line bg-surface px-3 py-2"
+              id="filter-kategori"
+              onChange={(event) => setFilter((current) => ({ ...current, kategoriId: event.target.value }))}
+              value={filter.kategoriId}
+            >
+              <option value="">Semua kategori</option>
+              {kategori.map((item) => (
+                <option key={item.id} value={item.id}>{item.nama}</option>
+              ))}
+            </select>
           </div>
           <div>
             <label className="sr-only" htmlFor="filter-cari">Cari catatan atau kategori</label>
