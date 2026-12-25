@@ -20,14 +20,16 @@ Roadmap ini menerjemahkan kebutuhan di [README.md](./README.md) menjadi fase imp
 
 **Tujuan:** membangun penyimpanan bersama untuk ketiga produk.
 
-- [ ] Rancang model Prisma untuk admin, akses email, pengguna, kategori, transaksi, anggaran, peringatan, target tabungan, dan setoran.
-- [ ] Tambahkan relasi, batasan unik, tipe nominal/tanggal, serta indeks yang diperlukan.
-- [ ] Buat migrasi awal dan mekanisme seed kategori bawaan serta admin awal.
-- [ ] Pastikan akses ke PostgreSQL menggunakan konfigurasi lingkungan.
+- [x] Rancang model Prisma untuk admin, akses email, pengguna, kategori, transaksi, anggaran, peringatan, target tabungan, dan setoran.
+- [x] Tambahkan relasi, batasan unik, tipe nominal/tanggal, serta indeks yang diperlukan.
+- [x] Buat migrasi awal dan mekanisme seed kategori bawaan serta admin awal.
+- [x] Pastikan akses ke PostgreSQL menggunakan konfigurasi lingkungan.
 
 **Hasil:** skema database terversi dan data awal dapat dibuat ulang dengan seed.
 
 **Kriteria selesai:** migrasi berhasil pada database kosong dan seed dapat dijalankan tanpa membuat data duplikat yang tidak diinginkan.
+
+**Implementasi:** skema dan migrasi tersedia di `prisma/`; seed membaca `ADMIN_INITIAL_*`, meng-hash kata sandi admin, dan aman dijalankan berulang. Validasi schema dan pembuatan Prisma Client berhasil. Eksekusi migrasi pada PostgreSQL lokal belum terverifikasi karena schema engine gagal tersambung; seed juga menunggu konfigurasi admin awal di `.env`.
 
 ## Fase 2 — Autentikasi, sesi, dan administrasi akses
 

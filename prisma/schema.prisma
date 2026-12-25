@@ -1,7 +1,3 @@
-// Fase 0: koneksi dan generator saja.
-// Model data (admin, akses_email, pengguna, kategori, transaksi, anggaran,
-// peringatan, target_tabungan, setoran_tabungan) ditambahkan pada Fase 1.
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -9,4 +5,148 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+enum Paket {
+  GRATIS
+  STANDAR
+  PLATINUM
+
+  @@map("paket")
+}
+
+enum JenisTransaksi {
+  PEMASUKAN
+  PENGELUARAN
+
+  @@map("jenis_transaksi")
+}
+
+model Admin {
+  id           String       @id @default(cuid())
+  nama         String       @db.VarChar(120)
+  email        String       @unique @db.VarChar(320)
+  passwordHash String       @map("password_hash") @db.VarChar(255)
+  dibuatPada   DateTime     @default(now()) @map("dibuat_pada") @db.Timestamptz(3)
+  aksesEmail   AksesEmail[]
+
+  @@map("admin")
+}
+
+model AksesEmail {
+  id               String    @id @default(cuid())
+  email            String    @unique @db.VarChar(320)
+  paket            Paket
+  aktif            Boolean   @default(true)
+  tanggalDiberikan DateTime  @default(now()) @map("tanggal_diberikan") @db.Timestamptz(3)
+  adminId          String    @map("admin_id")
+  admin            Admin     @relation(fields: [adminId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  pengguna         Pengguna?
+
+  @@index([adminId])
+  @@index([aktif, paket])
+  @@map("akses_email")
+}
+
+model Pengguna {
+  id             String           @id @default(cuid())
+  nama           String           @db.VarChar(120)
+  email          String           @unique @db.VarChar(320)
+  passwordHash   String           @map("password_hash") @db.VarChar(255)
+  dibuatPada     DateTime         @default(now()) @map("dibuat_pada") @db.Timestamptz(3)
+  aksesEmail     AksesEmail       @relation(fields: [email], references: [email], onDelete: Restrict, onUpdate: Cascade)
+  kategori       Kategori[]
+  transaksi      Transaksi[]
+  anggaran       Anggaran[]
+  targetTabungan TargetTabungan[]
+
+  @@map("pengguna")
+}
+
+model Kategori {
+  id         String         @id @default(cuid())
+  nama       String         @db.VarChar(80)
+  jenis      JenisTransaksi
+  penggunaId String?        @map("pengguna_id")
+  pengguna   Pengguna?      @relation(fields: [penggunaId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  transaksi  Transaksi[]
+  anggaran   Anggaran[]
+
+  // Nilai NULL menandai kategori bawaan bersama. Keunikannya dijaga dengan
+  // indeks parsial pada migrasi awal; indeks ini melindungi kategori kustom.
+  @@unique([penggunaId, nama, jenis])
+  @@index([jenis])
+  @@map("kategori")
+}
+
+model Transaksi {
+  id         String         @id @default(cuid())
+  penggunaId String         @map("pengguna_id")
+  kategoriId String         @map("kategori_id")
+  jenis      JenisTransaksi
+  jumlah     Decimal        @db.Decimal(14, 2)
+  tanggal    DateTime       @db.Date
+  catatan    String?        @db.VarChar(500)
+  dibuatPada DateTime       @default(now()) @map("dibuat_pada") @db.Timestamptz(3)
+  diubahPada DateTime       @updatedAt @map("diubah_pada") @db.Timestamptz(3)
+  pengguna   Pengguna       @relation(fields: [penggunaId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  kategori   Kategori       @relation(fields: [kategoriId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([penggunaId, tanggal(sort: Desc)])
+  @@index([penggunaId, kategoriId, tanggal])
+  @@map("transaksi")
+}
+
+model Anggaran {
+  id           String       @id @default(cuid())
+  penggunaId   String       @map("pengguna_id")
+  kategoriId   String       @map("kategori_id")
+  bulan        Int          @db.SmallInt
+  tahun        Int          @db.SmallInt
+  batasNominal Decimal      @map("batas_nominal") @db.Decimal(14, 2)
+  pengguna     Pengguna     @relation(fields: [penggunaId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  kategori     Kategori     @relation(fields: [kategoriId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  peringatan   Peringatan[]
+
+  @@unique([penggunaId, kategoriId, bulan, tahun])
+  @@index([penggunaId, tahun, bulan])
+  @@map("anggaran")
+}
+
+model Peringatan {
+  id            String   @id @default(cuid())
+  anggaranId    String   @map("anggaran_id")
+  ambangPersen  Int      @map("ambang_persen") @db.SmallInt
+  tanggalMuncul DateTime @default(now()) @map("tanggal_muncul") @db.Timestamptz(3)
+  sudahDibaca   Boolean  @default(false) @map("sudah_dibaca")
+  anggaran      Anggaran @relation(fields: [anggaranId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([anggaranId, ambangPersen])
+  @@index([sudahDibaca, tanggalMuncul(sort: Desc)])
+  @@map("peringatan")
+}
+
+model TargetTabungan {
+  id            String            @id @default(cuid())
+  penggunaId    String            @map("pengguna_id")
+  nama          String            @db.VarChar(120)
+  nominalTarget Decimal           @map("nominal_target") @db.Decimal(14, 2)
+  tenggat       DateTime?         @db.Date
+  dibuatPada    DateTime          @default(now()) @map("dibuat_pada") @db.Timestamptz(3)
+  pengguna      Pengguna          @relation(fields: [penggunaId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  setoran       SetoranTabungan[]
+
+  @@index([penggunaId, tenggat])
+  @@map("target_tabungan")
+}
+
+model SetoranTabungan {
+  id       String         @id @default(cuid())
+  targetId String         @map("target_id")
+  tanggal  DateTime       @db.Date
+  nominal  Decimal        @db.Decimal(14, 2)
+  target   TargetTabungan @relation(fields: [targetId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([targetId, tanggal(sort: Desc)])
+  @@map("setoran_tabungan")
 }

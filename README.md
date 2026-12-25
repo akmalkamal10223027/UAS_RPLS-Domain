@@ -4,7 +4,7 @@ Lini Produk Aplikasi Pencatat Keuangan Pribadi Berbasis Web dengan Paket Gratis,
 
 DompetKu membantu pengguna mencatat pemasukan dan pengeluaran serta memantau saldo. Satu basis kode menghasilkan tiga produk yang dibedakan lewat file konfigurasi.
 
-> **Status:** tahap perancangan. README ini menjadi acuan pengodean; kode dan deployment belum tersedia.
+> **Status:** implementasi berjalan mengikuti [roadmap](./ROADMAP.md). Fase 1 menyediakan skema Prisma, migrasi awal, dan seed database.
 
 ## Anggota Kelompok 3 (IF - VIII - A)
 
@@ -161,8 +161,9 @@ git clone URL_REPOSITORI
 cd dompetku
 npm install
 cp .env.example .env
-npx prisma migrate dev
-npx prisma db seed
+npm run db:validate
+npm run db:migrate
+npm run db:seed
 npm run dev
 ```
 
@@ -172,7 +173,12 @@ Isi `.env`:
 DATABASE_URL=postgresql://user:password@localhost:5432/dompetku
 SESSION_SECRET=ganti_dengan_teks_acak
 PRODUCT=gratis
+ADMIN_INITIAL_NAME=Admin DompetKu
+ADMIN_INITIAL_EMAIL=admin@dompetku.test
+ADMIN_INITIAL_PASSWORD=ganti_dengan_kata_sandi_acak_minimal_12_karakter
 ```
+
+Seed membuat admin awal dari tiga variabel `ADMIN_INITIAL_*` dan kategori bawaan pemasukan/pengeluaran. Kata sandi admin di-hash dengan bcrypt. Seed dapat diulang; kata sandi admin yang sudah ada tidak ditimpa. Gunakan kredensial awal yang hanya diketahui tim.
 
 Untuk mengganti produk, ubah `PRODUCT` menjadi `gratis`, `standar`, atau `platinum`, lalu jalankan ulang. Jangan commit file `.env`.
 
