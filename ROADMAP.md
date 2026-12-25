@@ -35,16 +35,18 @@ Roadmap ini menerjemahkan kebutuhan di [README.md](./README.md) menjadi fase imp
 
 **Tujuan:** memastikan hanya email yang diizinkan dapat menggunakan akun sesuai paketnya.
 
-- [ ] Implementasikan pendaftaran, login, dan logout; simpan kata sandi sebagai hash bcrypt.
-- [ ] Terapkan sesi menggunakan cookie `httpOnly` dan `SESSION_SECRET`.
-- [ ] Implementasikan middleware/helper untuk membaca sesi dan memeriksa peran.
-- [ ] Buat API dan halaman admin untuk menambah, mengubah paket, serta menonaktifkan akses email.
-- [ ] Validasi bahwa satu email hanya memiliki satu paket dan pendaftaran hanya berhasil jika email aktif serta paketnya cocok.
-- [ ] Terapkan pemeriksaan akses pada setiap permintaan agar penonaktifan berlaku segera.
+- [x] Implementasikan pendaftaran, login, dan logout; simpan kata sandi sebagai hash bcrypt.
+- [x] Terapkan sesi menggunakan cookie `httpOnly` dan `SESSION_SECRET`.
+- [x] Implementasikan helper untuk membaca sesi dan memeriksa peran.
+- [x] Buat API dan halaman admin untuk menambah, mengubah paket, serta menonaktifkan akses email.
+- [x] Validasi bahwa satu email hanya memiliki satu paket dan pendaftaran hanya berhasil jika email aktif serta paketnya cocok.
+- [x] Terapkan pemeriksaan akses pada setiap permintaan agar penonaktifan berlaku segera.
 
 **Hasil:** alur autentikasi user dan pengelolaan akses admin berfungsi.
 
 **Kriteria selesai:** email yang tidak diizinkan atau dinonaktifkan tidak dapat mendaftar/login; user tidak dapat mengakses endpoint admin; admin tidak dapat membaca data keuangan user.
+
+**Implementasi:** Route Handlers autentikasi memakai bcrypt dan sesi token acak yang disimpan dalam bentuk HMAC di database. Cookie sesi `httpOnly`, `SameSite=Lax`, dan `Secure` di production; pemeriksaan sesi memvalidasi ulang status/paket User. Halaman `/login`, `/register`, `/dashboard` (kerangka sampai Fase 3), dan `/admin/akses` tersedia. Pengelolaan akses tidak mengembalikan data keuangan User. Migrasi sesi dan pengujian validasi input ditambahkan.
 
 ## Fase 3 — Fitur inti keuangan (semua paket)
 

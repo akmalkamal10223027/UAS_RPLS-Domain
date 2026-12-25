@@ -29,6 +29,7 @@ model Admin {
   passwordHash String       @map("password_hash") @db.VarChar(255)
   dibuatPada   DateTime     @default(now()) @map("dibuat_pada") @db.Timestamptz(3)
   aksesEmail   AksesEmail[]
+  sesi         Sesi[]
 
   @@map("admin")
 }
@@ -55,12 +56,29 @@ model Pengguna {
   passwordHash   String           @map("password_hash") @db.VarChar(255)
   dibuatPada     DateTime         @default(now()) @map("dibuat_pada") @db.Timestamptz(3)
   aksesEmail     AksesEmail       @relation(fields: [email], references: [email], onDelete: Restrict, onUpdate: Cascade)
+  sesi           Sesi[]
   kategori       Kategori[]
   transaksi      Transaksi[]
   anggaran       Anggaran[]
   targetTabungan TargetTabungan[]
 
   @@map("pengguna")
+}
+
+model Sesi {
+  id         String    @id @default(cuid())
+  tokenHash  String    @unique @map("token_hash") @db.Char(64)
+  penggunaId String?   @map("pengguna_id")
+  adminId    String?   @map("admin_id")
+  berakhirPada DateTime @map("berakhir_pada") @db.Timestamptz(3)
+  dibuatPada DateTime  @default(now()) @map("dibuat_pada") @db.Timestamptz(3)
+  pengguna   Pengguna? @relation(fields: [penggunaId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  admin      Admin?    @relation(fields: [adminId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([penggunaId])
+  @@index([adminId])
+  @@index([berakhirPada])
+  @@map("sesi")
 }
 
 model Kategori {

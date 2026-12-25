@@ -4,7 +4,7 @@ Lini Produk Aplikasi Pencatat Keuangan Pribadi Berbasis Web dengan Paket Gratis,
 
 DompetKu membantu pengguna mencatat pemasukan dan pengeluaran serta memantau saldo. Satu basis kode menghasilkan tiga produk yang dibedakan lewat file konfigurasi.
 
-> **Status:** implementasi berjalan mengikuti [roadmap](./ROADMAP.md). Fase 1 menyediakan skema Prisma, migrasi awal, dan seed database.
+> **Status:** Fase 0–2 telah diimplementasikan: fondasi konfigurasi produk, skema data, autentikasi, sesi, dan administrasi akses email. Fase 3 dan seterusnya belum dikerjakan; database lokal dan deployment juga belum diverifikasi.
 
 ## Anggota Kelompok 3 (IF - VIII - A)
 
@@ -126,6 +126,7 @@ Ketiga produk memakai satu database.
 | admin | id, nama, email, password_hash |
 | akses_email | email (unik), paket, aktif, tanggal_diberikan, admin_id |
 | pengguna | id, nama, email (unik), password_hash |
+| sesi | token_hash (unik), pengguna_id/admin_id, berakhir_pada |
 | kategori | id, nama, jenis, pengguna_id (kosong = bawaan) |
 | transaksi | id, pengguna_id, kategori_id, jenis, jumlah, tanggal, catatan |
 | anggaran | id, pengguna_id, kategori_id, bulan, tahun, batas_nominal |
@@ -147,6 +148,8 @@ Ketiga produk memakai satu database.
 | GET | `/api/ekspor?format=csv` atau `format=pdf` | Ekspor |
 | GET, POST | `/api/tabungan` | Target dan setoran |
 | GET, PATCH | `/api/peringatan` | Peringatan |
+
+Endpoint autentikasi menerima JSON `nama`, `email`, dan `kataSandi` untuk pendaftaran; login menerima `email` dan `kataSandi`. Admin mengelola akses melalui JSON `email` dan `paket` (`gratis`, `standar`, atau `platinum`); PATCH juga menerima `aktif` berupa boolean. Sesi memakai cookie `httpOnly`, dan sesi User diperiksa terhadap status serta paket akses pada setiap permintaan.
 
 ## Halaman
 

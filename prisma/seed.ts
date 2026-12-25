@@ -33,19 +33,18 @@ async function main() {
 
   const passwordHash = await hash(password, 12);
 
-  await prisma.$transaction(async (tx) => {
-    await tx.admin.upsert({
+  await prisma.$transaction([
+    prisma.admin.upsert({
       where: { email },
       create: { nama, email, passwordHash },
       // Seed berulang tidak mereset kata sandi admin yang telah diubah.
       update: { nama },
-    });
-
-    await tx.kategori.createMany({
+    }),
+    prisma.kategori.createMany({
       data: kategoriBawaan,
       skipDuplicates: true,
-    });
-  });
+    }),
+  ]);
 
   console.info(`Seed selesai: admin ${email} dan ${kategoriBawaan.length} kategori bawaan tersedia.`);
 }
