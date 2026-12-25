@@ -46,22 +46,24 @@ Roadmap ini menerjemahkan kebutuhan di [README.md](./README.md) menjadi fase imp
 
 **Kriteria selesai:** email yang tidak diizinkan atau dinonaktifkan tidak dapat mendaftar/login; user tidak dapat mengakses endpoint admin; admin tidak dapat membaca data keuangan user.
 
-**Implementasi:** Route Handlers autentikasi memakai bcrypt dan sesi token acak yang disimpan dalam bentuk HMAC di database. Cookie sesi `httpOnly`, `SameSite=Lax`, dan `Secure` di production; pemeriksaan sesi memvalidasi ulang status/paket User. Halaman `/login`, `/register`, `/dashboard` (kerangka sampai Fase 3), dan `/admin/akses` tersedia. Pengelolaan akses tidak mengembalikan data keuangan User. Migrasi sesi dan pengujian validasi input ditambahkan.
+**Implementasi:** Route Handlers autentikasi memakai bcrypt dan sesi token acak yang disimpan dalam bentuk HMAC di database. Cookie sesi `httpOnly`, `SameSite=Lax`, dan `Secure` di production; pemeriksaan sesi memvalidasi ulang status/paket User. Halaman `/login`, `/register`, `/dashboard`, dan `/admin/akses` tersedia. Pengelolaan akses tidak mengembalikan data keuangan User. Migrasi sesi dan pengujian validasi input ditambahkan.
 
 ## Fase 3 — Fitur inti keuangan (semua paket)
 
 **Tujuan:** menyediakan pencatatan transaksi dan ringkasan dasar.
 
-- [ ] Implementasikan kategori bawaan pemasukan dan pengeluaran.
-- [ ] Implementasikan tambah, ubah, hapus, dan daftar transaksi.
-- [ ] Validasi nominal lebih dari nol dan jenis transaksi harus cocok dengan jenis kategori.
-- [ ] Implementasikan saldo sebagai total pemasukan dikurangi total pengeluaran.
-- [ ] Buat dashboard dan halaman transaksi dengan riwayat milik user yang sedang login.
-- [ ] Terapkan pemeriksaan kepemilikan pada semua operasi data.
+- [x] Implementasikan kategori bawaan pemasukan dan pengeluaran.
+- [x] Implementasikan tambah, ubah, hapus, dan daftar transaksi.
+- [x] Validasi nominal lebih dari nol dan jenis transaksi harus cocok dengan jenis kategori.
+- [x] Implementasikan saldo sebagai total pemasukan dikurangi total pengeluaran.
+- [x] Buat dashboard dan halaman transaksi dengan riwayat milik user yang sedang login.
+- [x] Terapkan pemeriksaan kepemilikan pada semua operasi data.
 
 **Hasil:** alur utama mencatat dan memantau pemasukan/pengeluaran tersedia di seluruh paket.
 
 **Kriteria selesai:** saldo dan riwayat sesuai transaksi; user tidak dapat membaca atau mengubah data user lain; seluruh validasi bisnis diuji.
+
+**Implementasi:** API menyediakan daftar kategori bawaan, CRUD transaksi dengan filter jenis/bulan/pencarian, dan saldo kumulatif. Query transaksi dibatasi ke User aktif; kategori juga harus bawaan atau milik User dan jenisnya cocok. Dashboard menampilkan total pemasukan/pengeluaran, saldo, dan lima transaksi terbaru. Halaman transaksi menyediakan form tambah/ubah, filter yang disimpan di URL, serta konfirmasi penghapusan. Validasi nominal, tanggal, catatan, jenis kategori, dan isolasi pemilik diuji. Migrasi/seed pada PostgreSQL lokal tetap perlu dijalankan sebelum uji alur end-to-end.
 
 ## Fase 4 — Fitur paket Standar
 

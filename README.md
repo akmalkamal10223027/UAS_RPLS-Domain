@@ -4,7 +4,7 @@ Lini Produk Aplikasi Pencatat Keuangan Pribadi Berbasis Web dengan Paket Gratis,
 
 DompetKu membantu pengguna mencatat pemasukan dan pengeluaran serta memantau saldo. Satu basis kode menghasilkan tiga produk yang dibedakan lewat file konfigurasi.
 
-> **Status:** Fase 0–2 telah diimplementasikan: fondasi konfigurasi produk, skema data, autentikasi, sesi, dan administrasi akses email. Fase 3 dan seterusnya belum dikerjakan; database lokal dan deployment juga belum diverifikasi.
+> **Status:** Fase 0–3 telah diimplementasikan: fondasi produk, skema data, autentikasi, administrasi akses email, pencatatan transaksi, dan ringkasan saldo. Fase 4 dan seterusnya belum dikerjakan; migrasi database lokal dan deployment belum diverifikasi.
 
 ## Anggota Kelompok 3 (IF - VIII - A)
 
@@ -150,6 +150,8 @@ Ketiga produk memakai satu database.
 | GET, PATCH | `/api/peringatan` | Peringatan |
 
 Endpoint autentikasi menerima JSON `nama`, `email`, dan `kataSandi` untuk pendaftaran; login menerima `email` dan `kataSandi`. Admin mengelola akses melalui JSON `email` dan `paket` (`gratis`, `standar`, atau `platinum`); PATCH juga menerima `aktif` berupa boolean. Sesi memakai cookie `httpOnly`, dan sesi User diperiksa terhadap status serta paket akses pada setiap permintaan.
+
+API transaksi menerima `jenis` (`pemasukan`/`pengeluaran`), nominal Rupiah bulat positif, `kategoriId`, tanggal `YYYY-MM-DD`, dan `catatan` opsional. PATCH memerlukan `id`; DELETE menerima `id` pada query string. GET dapat difilter dengan `jenis`, `bulan=YYYY-MM`, dan `q`. API saldo menghitung semua transaksi milik User, tidak hanya bulan berjalan.
 
 ## Halaman
 
