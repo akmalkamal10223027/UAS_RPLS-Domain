@@ -2,7 +2,7 @@ import { createHmac, randomBytes } from 'node:crypto';
 import { cookies } from 'next/headers';
 import { Paket } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
-import { aksesSesuaiPaket, paketDariInput } from '@/lib/auth-validation';
+import { aksesAktif } from '@/lib/auth-validation';
 
 export const NAMA_COOKIE_SESI = 'dompetku_session';
 const UMUR_SESI_DETIK = 60 * 60 * 24 * 7;
@@ -93,10 +93,8 @@ export async function ambilSesiAktif(): Promise<SesiAktif | null> {
     return { peran: 'admin', ...sesi.admin };
   }
   if (sesi.pengguna && !sesi.admin) {
-    const paketProduk = process.env.PRODUCT ?? 'gratis';
     const paketPengguna = sesi.pengguna.aksesEmail.paket;
-    const paketAktif = paketDariInput(paketProduk);
-    if (aksesSesuaiPaket(sesi.pengguna.aksesEmail, paketAktif)) {
+    if (aksesAktif(sesi.pengguna.aksesEmail)) {
       return {
         peran: 'user',
         id: sesi.pengguna.id,

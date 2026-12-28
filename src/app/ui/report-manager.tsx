@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { jsPDF } from 'jspdf';
 import { useEffect, useMemo, useState } from 'react';
 
 type BarisKategori = { id: string; nama: string; jumlah: string };
@@ -46,12 +47,33 @@ function rupiah(value: string): string {
   return `Rp ${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(BigInt(value))}`;
 }
 
+function labelPeriode(value: string): string {
+  if (/^\d{4}-(0[1-9]|1[0-2])$/u.test(value)) {
+    return new Intl.DateTimeFormat('id-ID', {
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(new Date(`${value}-01T00:00:00.000Z`));
+  }
+  const [awal, akhir] = value.split('_');
+  const formatTanggal = (tanggal: string) =>
+    new Intl.DateTimeFormat('id-ID', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(new Date(`${tanggal}T00:00:00.000Z`));
+  return `${formatTanggal(awal)} - ${formatTanggal(akhir)}`;
+}
+
 export function ReportManager({
   bulanAwal,
   csvAktif,
+  pdfAktif,
 }: {
   bulanAwal: string;
   csvAktif: boolean;
+  pdfAktif: boolean;
 }) {
   const [mode, setMode] = useState<ModePeriode>('bulan');
   const [bulan, setBulan] = useState(bulanAwal);
@@ -142,6 +164,91 @@ export function ReportManager({
     return linkParams;
   }, [bulan, dari, hingga, mode]);
   const linkCsv = `/api/laporan/csv?${linkPeriode.toString()}`;
+  function unduhPdf() {
+    if (!laporan) return;
+    const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
+    const lebarHalaman = pdf.internal.pageSize.getWidth();
+    const margin = 17;
+    const lebarIsi = lebarHalaman - margin * 2;
+    let y = 48;
+
+    pdf.setFillColor(15, 92, 82);
+    pdf.rect(0, 0, lebarHalaman, 37, 'F');
+    pdf.setTextColor(255, 255, 255);
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(19);
+    pdf.text('DompetKu', margin, 17);
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(10);
+    pdf.text('Laporan keuangan pribadi', margin, 26);
+
+    pdf.setTextColor(27, 31, 28);
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(15);
+    pdf.text('Ringkasan laporan', margin, y);
+    y += 8;
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(10);
+    pdf.text(`Periode: ${labelPeriode(laporan.periode)}`, margin, y);
+    y += 12;
+
+    const ringkasan = [
+      { label: 'Total pemasukan', value: laporan.totalPemasukan },
+      { label: 'Total pengeluaran', value: laporan.totalPengeluaran },
+      { label: 'Saldo bersih', value: laporan.saldo },
+    ];
+    const gap = 4;
+    const lebarKartu = (lebarIsi - gap * 2) / 3;
+    ringkasan.forEach((item, index) => {
+      const x = margin + index * (lebarKartu + gap);
+      pdf.setFillColor(241, 238, 231);
+      pdf.roundedRect(x, y, lebarKartu, 25, 2, 2, 'F');
+      pdf.setTextColor(92, 98, 93);
+      pdf.setFontSize(8);
+      pdf.text(item.label, x + 3, y + 8);
+      pdf.setTextColor(27, 31, 28);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(9);
+      pdf.text(pdf.splitTextToSize(rupiah(item.value), lebarKartu - 6), x + 3, y + 17);
+      pdf.setFont('helvetica', 'normal');
+    });
+    y += 37;
+
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(12);
+    pdf.text('Pengeluaran per kategori', margin, y);
+    y += 8;
+    pdf.setFontSize(9);
+    pdf.setTextColor(92, 98, 93);
+    pdf.text('Kategori', margin, y);
+    pdf.text('Jumlah', lebarHalaman - margin, y, { align: 'right' });
+    y += 3;
+    pdf.setDrawColor(222, 218, 210);
+    pdf.line(margin, y, lebarHalaman - margin, y);
+    y += 7;
+
+    pdf.setTextColor(27, 31, 28);
+    pdf.setFont('helvetica', 'normal');
+    for (const item of laporan.kategori) {
+      const namaBaris = pdf.splitTextToSize(item.nama, lebarIsi - 45) as string[];
+      const tinggiBaris = Math.max(6, namaBaris.length * 5);
+      if (y + tinggiBaris > pdf.internal.pageSize.getHeight() - margin) {
+        pdf.addPage();
+        y = margin;
+      }
+      pdf.text(namaBaris, margin, y);
+      pdf.text(rupiah(item.jumlah), lebarHalaman - margin, y, { align: 'right' });
+      y += tinggiBaris;
+      pdf.setDrawColor(238, 235, 229);
+      pdf.line(margin, y - 2, lebarHalaman - margin, y - 2);
+    }
+    if (laporan.kategori.length === 0) {
+      pdf.setTextColor(92, 98, 93);
+      pdf.text('Tidak ada pengeluaran pada periode ini.', margin, y);
+    }
+
+    pdf.save(`dompetku-laporan-${laporan.periode}.pdf`);
+  }
   const nilaiMaksimum = laporan?.kategori.reduce(
     (maksimum, item) => BigInt(item.jumlah) > maksimum ? BigInt(item.jumlah) : maksimum,
     1n,
@@ -154,11 +261,23 @@ export function ReportManager({
           <h1 className="text-[22px] font-semibold">Laporan pengeluaran</h1>
           <p className="mt-1 text-sm text-ink-muted">Ringkasan dan grafik pengeluaran berdasarkan kategori.</p>
         </div>
-        {csvAktif && rentangValid && (
-          <a className="rounded-md border border-line px-3 py-2 text-sm font-medium hover:bg-surface-subtle" href={linkCsv}>
-            Unduh CSV
-          </a>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {pdfAktif && (
+            <button
+              className="rounded-md bg-accent px-3 py-2 text-sm font-semibold text-white hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
+              disabled={!rentangValid || memuat || !laporan}
+              onClick={unduhPdf}
+              type="button"
+            >
+              Unduh PDF
+            </button>
+          )}
+          {csvAktif && rentangValid && (
+            <a className="rounded-md border border-line px-3 py-2 text-sm font-medium hover:bg-surface-subtle" href={linkCsv}>
+              Unduh CSV
+            </a>
+          )}
+        </div>
       </header>
       <section aria-label="Periode laporan" className="mt-6 rounded-md border border-line bg-surface p-4">
         <fieldset>

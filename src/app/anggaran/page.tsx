@@ -6,10 +6,10 @@ import { fiturAktif } from '@/lib/feature-gate';
 import { rentangDariParameter } from '@/lib/report-period';
 
 export default async function BudgetPage() {
-  if (!fiturAktif('anggaran')) notFound();
   const sesi = await ambilSesiAktif();
   if (!sesi) redirect('/login');
   if (sesi.peran !== 'user') redirect('/admin/akses');
+  if (!fiturAktif('anggaran', sesi.paket)) notFound();
   const rentang = rentangDariParameter(new URLSearchParams());
   if (!rentang.rentang || rentang.error) throw new Error('Bulan lokal tidak dapat ditentukan.');
   return (

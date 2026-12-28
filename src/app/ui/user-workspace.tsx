@@ -1,5 +1,5 @@
 import { UserWorkspaceFrame } from '@/app/ui/user-workspace-frame';
-import { apakahFiturAktif, konfigurasiAktif } from '@/lib/product-config';
+import { apakahFiturAktif, konfigurasiUntukPaket } from '@/lib/product-config';
 
 const TAUTAN_FITUR = [
   { fitur: 'kategori_kustom', href: '/kategori', label: 'Kategori', simbol: '▦' },
@@ -20,7 +20,8 @@ type Props = {
 };
 
 export function UserWorkspace({ nama, paket, children }: Props) {
-  const config = konfigurasiAktif();
+  const paketConfig = paket.toLowerCase();
+  const config = konfigurasiUntukPaket(paketConfig);
   const tautan = [
     { href: '/dashboard', label: 'Ringkasan', simbol: '⌂' },
     { href: '/transaksi', label: 'Transaksi', simbol: '↕' },
@@ -30,7 +31,7 @@ export function UserWorkspace({ nama, paket, children }: Props) {
   return (
     <UserWorkspaceFrame
       nama={nama}
-      paket={PAKET[paket] ?? paket}
+      paket={PAKET[paketConfig] ?? paket}
       tautan={tautan}
     >
       {children}

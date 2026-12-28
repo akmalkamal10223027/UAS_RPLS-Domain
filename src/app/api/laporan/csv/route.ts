@@ -15,10 +15,10 @@ function barisCsv(values: string[]): string {
 }
 
 export async function GET(request: Request) {
-  const fiturDitolak = responsFiturNonaktif('ekspor_csv');
-  if (fiturDitolak) return fiturDitolak;
   const pengguna = await penggunaUntukApi();
   if (pengguna instanceof Response) return pengguna;
+  const fiturDitolak = responsFiturNonaktif('ekspor_csv', pengguna.paket);
+  if (fiturDitolak) return fiturDitolak;
 
   const params = new URL(request.url).searchParams;
   const hasilRentang = rentangDariParameter(params);

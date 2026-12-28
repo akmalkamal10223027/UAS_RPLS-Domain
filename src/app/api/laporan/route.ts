@@ -6,10 +6,10 @@ import { rentangDariParameter } from '@/lib/report-period';
 import { prisma } from '@/lib/prisma';
 
 export async function GET(request: Request) {
-  const fiturDitolak = responsFiturNonaktif('grafik');
-  if (fiturDitolak) return fiturDitolak;
   const pengguna = await penggunaUntukApi();
   if (pengguna instanceof Response) return pengguna;
+  const fiturDitolak = responsFiturNonaktif('grafik', pengguna.paket);
+  if (fiturDitolak) return fiturDitolak;
 
   const params = new URL(request.url).searchParams;
   const hasilRentang = rentangDariParameter(params);

@@ -35,13 +35,13 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const fiturDitolak = responsFiturNonaktif('kategori_kustom');
-  if (fiturDitolak) return fiturDitolak;
   if (!originSesuai(request)) {
     return jsonTanpaCache({ error: 'Permintaan lintas origin ditolak.' }, { status: 403 });
   }
   const pengguna = await penggunaUntukApi();
   if (pengguna instanceof Response) return pengguna;
+  const fiturDitolak = responsFiturNonaktif('kategori_kustom', pengguna.paket);
+  if (fiturDitolak) return fiturDitolak;
 
   let body: unknown;
   try {
@@ -91,13 +91,13 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const fiturDitolak = responsFiturNonaktif('kategori_kustom');
-  if (fiturDitolak) return fiturDitolak;
   if (!originSesuai(request)) {
     return jsonTanpaCache({ error: 'Permintaan lintas origin ditolak.' }, { status: 403 });
   }
   const pengguna = await penggunaUntukApi();
   if (pengguna instanceof Response) return pengguna;
+  const fiturDitolak = responsFiturNonaktif('kategori_kustom', pengguna.paket);
+  if (fiturDitolak) return fiturDitolak;
 
   const id = new URL(request.url).searchParams.get('id')?.trim();
   if (!id) {

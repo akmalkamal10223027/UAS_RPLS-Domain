@@ -2,7 +2,7 @@
 
 Lini Produk Aplikasi Pencatat Keuangan Pribadi Berbasis Web dengan Paket Gratis, Standar, dan Platinum.
 
-DompetKu membantu pengguna mencatat pemasukan dan pengeluaran serta memantau saldo. Satu basis kode menghasilkan tiga produk yang dibedakan lewat file konfigurasi.
+DompetKu membantu pengguna mencatat pemasukan dan pengeluaran serta memantau saldo. Satu aplikasi melayani paket Gratis, Standar, dan Platinum secara bersamaan; paket setiap akun disimpan pada akses akun di database.
 
 > **Status:** Fase 0–4 telah diimplementasikan: fondasi produk, autentikasi, administrasi akses email, transaksi, anggaran, laporan, dan ekspor CSV. Migrasi database lokal dan deployment belum diverifikasi.
 
@@ -57,7 +57,7 @@ User dapat membuat permintaan akun melalui halaman daftar. Akun baru dapat digun
 | Grafik | Recharts |
 | Ekspor PDF | jsPDF |
 | Pengujian | Vitest |
-| Hosting aplikasi | Vercel, tiga proyek dari satu repositori |
+| Hosting aplikasi | Satu proyek Vercel untuk semua paket akun |
 
 ## Struktur Folder
 
@@ -192,7 +192,7 @@ ADMIN_INITIAL_PASSWORD=ganti_dengan_kata_sandi_acak_minimal_12_karakter
 
 Seed membuat admin awal dari tiga variabel `ADMIN_INITIAL_*` dan kategori bawaan pemasukan/pengeluaran. Kata sandi admin di-hash dengan bcrypt. Seed dapat diulang; kata sandi admin yang sudah ada tidak ditimpa. Gunakan kredensial awal yang hanya diketahui tim.
 
-Untuk mengganti produk, ubah `PRODUCT` menjadi `gratis`, `standar`, atau `platinum`, lalu jalankan ulang. Jangan commit file `.env`.
+`PRODUCT` memvalidasi konfigurasi dasar dan menampilkan halaman fondasi `/`; fitur akun yang sudah login mengikuti paket pada akses akun masing-masing. Karena itu pengguna dengan paket berbeda dapat memakai aplikasi yang sama tanpa mengganti `PRODUCT`. Jangan commit file `.env`.
 
 ## Deployment (rencana)
 
@@ -204,15 +204,9 @@ Untuk mengganti produk, ubah `PRODUCT` menjadi `gratis`, `standar`, atau `platin
 
 **Vercel (aplikasi)**
 
-Impor repositori yang sama sebanyak tiga kali, lalu isi variabel berikut di tiap proyek:
+Impor repositori sebagai satu proyek aplikasi dan gunakan satu PostgreSQL bersama. Admin memilih paket tiap pengguna dari dashboard; konfigurasi fiturnya dimuat dari `config/<paket>.json` berdasarkan akses akun.
 
-| Proyek | `PRODUCT` |
-|---|---|
-| dompetku-gratis | `gratis` |
-| dompetku-standar | `standar` |
-| dompetku-platinum | `platinum` |
-
-Setiap proyek juga memerlukan `DATABASE_URL` (URL publik Railway) dan `SESSION_SECRET`.
+Proyek memerlukan `DATABASE_URL` (URL publik Railway), `SESSION_SECRET`, dan `PRODUCT` yang valid untuk halaman fondasi.
 
 ## Akun Demo (rencana)
 

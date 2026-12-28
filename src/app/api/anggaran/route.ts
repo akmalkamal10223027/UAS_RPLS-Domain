@@ -66,10 +66,10 @@ function perhitunganAnggaran(
 }
 
 export async function GET(request: Request) {
-  const fiturDitolak = responsFiturNonaktif('anggaran');
-  if (fiturDitolak) return fiturDitolak;
   const pengguna = await penggunaUntukApi();
   if (pengguna instanceof Response) return pengguna;
+  const fiturDitolak = responsFiturNonaktif('anggaran', pengguna.paket);
+  if (fiturDitolak) return fiturDitolak;
 
   const params = new URL(request.url).searchParams;
   const bulanParam = params.get('bulan');
@@ -146,13 +146,13 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const fiturDitolak = responsFiturNonaktif('anggaran');
-  if (fiturDitolak) return fiturDitolak;
   if (!originSesuai(request)) {
     return jsonTanpaCache({ error: 'Permintaan lintas origin ditolak.' }, { status: 403 });
   }
   const pengguna = await penggunaUntukApi();
   if (pengguna instanceof Response) return pengguna;
+  const fiturDitolak = responsFiturNonaktif('anggaran', pengguna.paket);
+  if (fiturDitolak) return fiturDitolak;
 
   let body: unknown;
   try {

@@ -14,7 +14,7 @@ Roadmap ini menerjemahkan kebutuhan di [README.md](./README.md) menjadi fase imp
 
 **Hasil:** proyek dapat dijalankan secara lokal, konfigurasi lingkungan terdokumentasi, dan tiga konfigurasi paket tersedia.
 
-**Kriteria selesai:** `gratis`, `standar`, dan `platinum` dapat dipilih melalui `PRODUCT`; konfigurasi yang melanggar aturan dependensi ditolak saat aplikasi dimulai.
+**Kriteria selesai:** konfigurasi `gratis`, `standar`, dan `platinum` divalidasi; fitur tiap User mengikuti paket aksesnya di database, bukan satu paket global deployment.
 
 ## Fase 1 — Skema data dan akses database
 
@@ -47,7 +47,7 @@ Roadmap ini menerjemahkan kebutuhan di [README.md](./README.md) menjadi fase imp
 
 **Kriteria selesai:** pendaftaran pending tidak dapat login; user tidak dapat mengakses endpoint admin; admin tidak dapat membaca data keuangan user; kata sandi tersimpan sebagai hash.
 
-**Implementasi:** Route Handlers autentikasi memakai bcrypt dan sesi token acak yang disimpan dalam bentuk HMAC di database. Pendaftaran baru disimpan di `pendaftaran_menunggu` dan hanya menjadi akun User setelah persetujuan Admin. Admin juga dapat membuat akun langsung dengan paket dan kata sandi awal. Cookie sesi `httpOnly`, `SameSite=Lax`, dan `Secure` di production; pemeriksaan sesi memvalidasi ulang status/paket User. Halaman `/login`, `/register`, `/dashboard`, dan `/admin/akses` tersedia.
+**Implementasi:** Route Handlers autentikasi memakai bcrypt dan sesi token acak yang disimpan dalam bentuk HMAC di database. Pendaftaran baru disimpan di `pendaftaran_menunggu` dan hanya menjadi akun User setelah persetujuan Admin. Admin juga dapat membuat akun langsung dengan paket dan kata sandi awal. Cookie sesi `httpOnly`, `SameSite=Lax`, dan `Secure` di production; pemeriksaan sesi memvalidasi ulang status akses User. Setiap User dapat login bersamaan tanpa mencocokkan paket dengan `PRODUCT`; navigasi, halaman, dan API fitur memakai paket akses akun. Halaman `/login`, `/register`, `/dashboard`, dan `/admin/akses` tersedia.
 
 ## Fase 3 — Fitur inti keuangan (semua paket)
 
@@ -86,7 +86,7 @@ Roadmap ini menerjemahkan kebutuhan di [README.md](./README.md) menjadi fase imp
 
 **Tujuan:** melengkapi fitur khusus Platinum.
 
-- [ ] Implementasikan ekspor laporan PDF.
+- [x] Implementasikan ekspor laporan PDF untuk paket Platinum.
 - [ ] Implementasikan target tabungan dan pencatatan setoran.
 - [ ] Pastikan setoran tabungan tidak mengubah saldo transaksi.
 - [ ] Implementasikan peringatan anggaran saat pemakaian mencapai 80% dan 100%, termasuk daftar dan penandaan sudah dibaca.
@@ -118,7 +118,7 @@ Roadmap ini menerjemahkan kebutuhan di [README.md](./README.md) menjadi fase imp
 - [ ] Dokumentasikan API, arsitektur, dan panduan penggunaan; siapkan isi `docs/` sesuai README.
 - [ ] Buat PostgreSQL di Railway dan siapkan `DATABASE_URL` yang dapat diakses aplikasi Vercel.
 - [ ] Terapkan migrasi dan seed awal pada database produksi dengan prosedur yang aman.
-- [ ] Deploy tiga proyek Vercel dari repositori yang sama dengan `PRODUCT` berbeda.
+- [ ] Deploy satu proyek Vercel yang melayani akun Gratis, Standar, dan Platinum berdasarkan paket akses masing-masing.
 - [ ] Atur `SESSION_SECRET` terpisah/kuat dan rahasia lain melalui pengaturan environment platform; jangan commit `.env`.
 - [ ] Jalankan smoke test untuk login, akses paket, transaksi, serta endpoint fitur berbayar pada setiap deployment.
 

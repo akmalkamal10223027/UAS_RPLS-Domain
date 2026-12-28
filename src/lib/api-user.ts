@@ -1,7 +1,7 @@
 import { jsonTanpaCache } from '@/lib/api-input';
 import { ambilSesiAktif } from '@/lib/auth-session';
 
-export async function penggunaUntukApi(): Promise<{ id: string } | Response> {
+export async function penggunaUntukApi(): Promise<{ id: string; paket: string } | Response> {
   const sesi = await ambilSesiAktif();
   if (!sesi) {
     return jsonTanpaCache(
@@ -12,5 +12,5 @@ export async function penggunaUntukApi(): Promise<{ id: string } | Response> {
   if (sesi.peran !== 'user') {
     return jsonTanpaCache({ error: 'Endpoint ini hanya tersedia untuk User.' }, { status: 403 });
   }
-  return { id: sesi.id };
+  return { id: sesi.id, paket: sesi.paket };
 }

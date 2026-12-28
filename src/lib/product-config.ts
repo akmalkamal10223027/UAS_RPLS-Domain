@@ -161,6 +161,11 @@ export function konfigurasiAktif(): KonfigurasiProduk {
   return bacaKonfigurasi(process.env.PRODUCT ?? 'gratis');
 }
 
+/** Konfigurasi fitur untuk paket yang dimiliki akun, tanpa bergantung pada PRODUCT deployment. */
+export function konfigurasiUntukPaket(paket: string): KonfigurasiProduk {
+  return bacaKonfigurasi(paket.toLowerCase());
+}
+
 /** Satu sumber kebenaran untuk pengecekan fitur di tampilan maupun API. */
 export function apakahFiturAktif(
   konfigurasi: KonfigurasiProduk,

@@ -8,9 +8,8 @@ import {
 } from '@/lib/api-input';
 import {
   adalahObjek,
-  aksesSesuaiPaket,
+  aksesAktif,
   normalisasiEmail,
-  paketUntukProduk,
   validasiKataSandi,
 } from '@/lib/auth-validation';
 import { buatSesi } from '@/lib/auth-session';
@@ -64,12 +63,10 @@ export async function POST(request: Request) {
     kataSandi,
     pengguna?.passwordHash ?? (await HASH_DUMMY),
   );
-  const paket = paketUntukProduk(process.env.PRODUCT);
   if (
     !pengguna ||
     !passwordCocok ||
-    !paket ||
-    !aksesSesuaiPaket(pengguna.aksesEmail, paket)
+    !aksesAktif(pengguna.aksesEmail)
   ) {
     return jsonTanpaCache({ error: PESAN_LOGIN }, { status: 401 });
   }

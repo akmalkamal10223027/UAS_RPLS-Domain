@@ -33,10 +33,16 @@ export function paketDariInput(value: unknown): Paket | null {
   return PAKET_DARI_INPUT[value.trim().toLowerCase()] ?? null;
 }
 
+/** Kompatibilitas untuk pemeriksaan konfigurasi deployment/fondasi. */
 export function paketUntukProduk(product: string | undefined): Paket | null {
   return paketDariInput(product ?? 'gratis');
 }
 
+export function aksesAktif(akses: { aktif: boolean } | null | undefined): boolean {
+  return Boolean(akses?.aktif);
+}
+
+/** Pemeriksaan kecocokan paket yang tetap dipakai utilitas konfigurasi lama. */
 export function aksesSesuaiPaket(
   akses: { aktif: boolean; paket: Paket } | null | undefined,
   paketDiharapkan: Paket | null,
