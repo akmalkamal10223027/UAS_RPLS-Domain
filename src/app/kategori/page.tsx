@@ -1,6 +1,6 @@
 import { notFound, redirect } from 'next/navigation';
 import { CategoryManager } from '@/app/ui/category-manager';
-import { ProductNavigation } from '@/app/ui/product-navigation';
+import { UserWorkspace } from '@/app/ui/user-workspace';
 import { ambilSesiAktif } from '@/lib/auth-session';
 import { fiturAktif } from '@/lib/feature-gate';
 
@@ -10,11 +10,8 @@ export default async function CategoryPage() {
   if (!sesi) redirect('/login');
   if (sesi.peran !== 'user') redirect('/admin/akses');
   return (
-    <>
-      <div className="mx-auto max-w-ledger px-4 sm:px-6">
-        <ProductNavigation />
-      </div>
+    <UserWorkspace nama={sesi.nama} paket={sesi.paket}>
       <CategoryManager />
-    </>
+    </UserWorkspace>
   );
 }

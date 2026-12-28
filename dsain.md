@@ -240,31 +240,20 @@ Tujuan: mencatat satu transaksi dalam ≤ 3 interaksi dari halaman mana pun.
 
 - Tata letak satu kolom, lebar maksimal 400 px, terpusat secara vertikal di atas `--bg`, tanpa ilustrasi, tanpa foto, tanpa panel split-screen.
 - Header: nama "DompetKu" dalam teks tebal 22 px dan satu kalimat deskriptif: "Pencatatan pemasukan dan pengeluaran pribadi."
-- Field: Email dan Kata sandi (`min 8 karakter` pada pendaftaran). Tombol primer penuh lebar. Tautan berpindah ke halaman pasangan di bawah form.
-- Pesan kegagalan yang spesifik namun tidak membocorkan keberadaan email: "Email belum terdaftar untuk paket ini atau aksesnya dinonaktifkan. Hubungi Admin." Berlaku sama untuk register dan login.
+- Field pendaftaran: Nama, Email, dan Kata sandi (`min 8 karakter`). Pengajuan baru menampilkan status menunggu persetujuan; belum ada sesi sampai Admin menyetujui.
+- Field login: Email dan Kata sandi. Tombol primer penuh lebar. Tautan berpindah ke halaman pasangan di bawah form.
 - Setelah login, pengguna diarahkan ke `/dashboard`. Sesi kedaluwarsa mengarah ke `/login` dengan pita netral: "Sesi berakhir. Silakan masuk lagi." tanpa menghapus input yang sudah diketik pengguna bila memungkinkan.
 
 ### 4.9 `/admin/akses` — Admin
 
-Tujuan: mengelola daftar email yang diizinkan masuk beserta paketnya, dengan jejak perubahan yang jelas.
+Tujuan: meninjau pendaftaran, membuat akun langsung, dan mengelola status serta paket akses tanpa melihat data keuangan User.
 
-```text
-+---------------------------------------------------------------+
-| Akses email                                 + Tambah email     |
-+---------------------------------------------------------------+
-| [ Cari email... ] [ Paket: Semua v ] [ Status: Semua v ]        |
-| ------------------------------------------------------------- |
-| Email                   Paket     Status   Diberikan     Aksi  |
-| gratis@dompetku.test    Gratis    Aktif    12 Des 2026   Ubah  |
-| standar@dompetku.test   Standar   Aktif    12 Des 2026   Ubah  |
-| lama@dompetku.test      Platinum  Nonaktif 01 Okt 2026   Ubah  |
-+---------------------------------------------------------------+
-```
-
-- Form tambah/ubah: email, pilihan paket (`Gratis`/`Standar`/`Platinum`), status aktif/nonaktif. Satu email hanya satu paket; email duplikat ditolak dengan pesan inline pada field email.
-- Kolom "Diberikan" mencatat tanggal pemberian akses; perubahan paket memperbarui entri ini.
-- Menonaktifkan akses langsung berlaku pada permintaan berikutnya sesuai README. Konfirmasi singkat menyebut email yang akan dinonaktifkan.
-- Tidak ada kolom saldo, transaksi, atau aktivitas User. Tidak ada tombol "Lihat data pengguna".
+ - Sidebar desktop selebar 232 px berisi nama DompetKu, menu Akses pengguna, nama Admin, dan tombol Keluar. Pada layar kecil sidebar berubah menjadi navigasi ringkas di atas konten.
+ - Bagian "Menunggu persetujuan" menampilkan nama, email, waktu pengajuan, pilihan paket, serta aksi Setujui dan Tolak.
+ - Bagian "Tambahkan pengguna langsung" menerima nama, email, kata sandi awal, dan paket. Kata sandi di-hash; Admin menyampaikan sandi awal kepada User melalui saluran pribadi.
+ - Bagian "Daftar akses" menampilkan email, paket, status, tanggal diberikan, dan aksi untuk mengubah paket atau menonaktifkan/mengaktifkan akses.
+ - Setelah persetujuan, user dapat login dengan kata sandi yang dibuat saat mendaftar. Pendaftaran pending tidak menampilkan atau mengirim hash kata sandi ke dashboard Admin.
+ - Tidak ada kolom saldo, transaksi, atau aktivitas User. Tidak ada tombol "Lihat data pengguna".
 
 ---
 

@@ -1,4 +1,3 @@
-import { type AksesEmail } from '@prisma/client';
 import {
   InputRequestError,
   bacaJson,
@@ -37,7 +36,7 @@ export async function GET() {
     select: { email: true, paket: true, aktif: true, tanggalDiberikan: true },
   });
   return jsonTanpaCache(
-    akses.map((item: AksesEmail) => ({
+    akses.map((item) => ({
       email: item.email,
       paket: item.paket.toLowerCase(),
       aktif: item.aktif,

@@ -9,17 +9,20 @@ import {
 } from '@/lib/api-input';
 import {
   adalahObjek,
-  aksesSesuaiPaket,
   normalisasiEmail,
-  paketUntukProduk,
   validasiKataSandi,
   validasiNama,
 } from '@/lib/auth-validation';
-import { buatSesi } from '@/lib/auth-session';
 import { prisma } from '@/lib/prisma';
 
-const PESAN_AKSES =
-  'Email belum terdaftar untuk paket ini atau aksesnya dinonaktifkan. Hubungi Admin.';
+const PESAN_DUPLIKAT = 'Email ini sudah memiliki akun atau pendaftaran yang sedang ditinjau.';
+
+function responsMenunggu() {
+  return jsonTanpaCache(
+    { status: 'menunggu_persetujuan' },
+    { status: 202 },
+  );
+}
 
 export async function POST(request: Request) {
   if (!originSesuai(request)) {
@@ -42,50 +45,36 @@ export async function POST(request: Request) {
   const nama = validasiNama(body.nama);
   const email = normalisasiEmail(body.email);
   const kataSandi = body.kataSandi;
-  const kataSandiValid = validasiKataSandi(kataSandi);
-  if (!nama || !email || !kataSandiValid) {
+  if (!nama || !email || !validasiKataSandi(kataSandi)) {
     return jsonTanpaCache(
-      {
-        error: 'Nama (2–120 karakter), email valid, dan kata sandi (8–72 byte) wajib diisi.',
-      },
+      { error: 'Nama, email valid, dan kata sandi minimal 8 karakter wajib diisi.' },
       { status: 400 },
     );
   }
 
-  const paket = paketUntukProduk(process.env.PRODUCT);
-  if (!paket) throw new Error('PRODUCT tidak memiliki paket yang valid.');
+  const [admin, pengguna, pendaftaran] = await Promise.all([
+    prisma.admin.findUnique({ where: { email }, select: { id: true } }),
+    prisma.pengguna.findUnique({ where: { email }, select: { id: true } }),
+    prisma.pendaftaranMenunggu.findUnique({ where: { email }, select: { id: true } }),
+  ]);
 
-  const admin = await prisma.admin.findUnique({ where: { email }, select: { id: true } });
-  if (admin) {
-    return jsonTanpaCache({ error: PESAN_AKSES }, { status: 403 });
+  if (admin || pengguna) {
+    return jsonTanpaCache({ error: PESAN_DUPLIKAT }, { status: 409 });
   }
+  if (pendaftaran) return responsMenunggu();
 
   const passwordHash = await hash(kataSandi, 12);
-  const akses = await prisma.aksesEmail.findUnique({
-    where: { email },
-    select: { aktif: true, paket: true },
-  });
-  if (!aksesSesuaiPaket(akses, paket)) {
-    return jsonTanpaCache({ error: PESAN_AKSES }, { status: 403 });
-  }
-
-  let penggunaId: string;
   try {
-    const pengguna = await prisma.pengguna.create({
+    await prisma.pendaftaranMenunggu.create({
       data: { nama, email, passwordHash },
-      select: { id: true },
     });
-    penggunaId = pengguna.id;
   } catch (error) {
-    if (prismaErrorCode(error) === 'P2002') {
-      return jsonTanpaCache({ error: PESAN_AKSES }, { status: 403 });
-    }
+    if (prismaErrorCode(error) === 'P2002') return responsMenunggu();
     throw error;
   }
 
-  await buatSesi({ peran: 'user', id: penggunaId });
   return NextResponse.json(
-    { peran: 'user' },
-    { headers: { 'Cache-Control': 'no-store' } },
+    { status: 'menunggu_persetujuan' },
+    { status: 202, headers: { 'Cache-Control': 'no-store' } },
   );
 }

@@ -1,6 +1,6 @@
 import { notFound, redirect } from 'next/navigation';
 import { ReportManager } from '@/app/ui/report-manager';
-import { ProductNavigation } from '@/app/ui/product-navigation';
+import { UserWorkspace } from '@/app/ui/user-workspace';
 import { ambilSesiAktif } from '@/lib/auth-session';
 import { fiturAktif } from '@/lib/feature-gate';
 import { rentangDariParameter } from '@/lib/report-period';
@@ -13,14 +13,11 @@ export default async function ReportPage() {
   const rentang = rentangDariParameter(new URLSearchParams());
   if (!rentang.rentang || rentang.error) throw new Error('Bulan lokal tidak dapat ditentukan.');
   return (
-    <>
-      <div className="mx-auto max-w-ledger px-4 sm:px-6">
-        <ProductNavigation />
-      </div>
+    <UserWorkspace nama={sesi.nama} paket={sesi.paket}>
       <ReportManager
         bulanAwal={rentang.rentang.kode}
         csvAktif={fiturAktif('ekspor_csv')}
       />
-    </>
+    </UserWorkspace>
   );
 }

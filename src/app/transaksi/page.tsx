@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { TransactionManager } from '@/app/ui/transaction-manager';
-import { ProductNavigation } from '@/app/ui/product-navigation';
+import { UserWorkspace } from '@/app/ui/user-workspace';
 import { ambilSesiAktif } from '@/lib/auth-session';
 
 type Props = {
@@ -42,10 +42,7 @@ export default async function TransactionPage({ searchParams }: Props) {
   const q = first(search.q).slice(0, 100);
   const kategoriId = first(search.kategoriId).slice(0, 100);
   return (
-    <>
-      <div className="mx-auto max-w-ledger px-4 sm:px-6">
-        <ProductNavigation />
-      </div>
+    <UserWorkspace nama={sesi.nama} paket={sesi.paket}>
       <TransactionManager
         hariIni={tanggalJakarta()}
         filterAwal={{
@@ -57,6 +54,6 @@ export default async function TransactionPage({ searchParams }: Props) {
           kategoriId,
         }}
       />
-    </>
+    </UserWorkspace>
   );
 }

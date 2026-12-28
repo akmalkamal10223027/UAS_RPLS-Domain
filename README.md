@@ -27,7 +27,7 @@ DompetKu membantu pengguna mencatat pemasukan dan pengeluaran serta memantau sal
 - **User:** mencatat dan memantau keuangan sendiri.
 - **Admin:** menentukan email yang boleh masuk ke tiap paket. Admin tidak dapat melihat data keuangan User.
 
-Email yang belum didaftarkan Admin tidak bisa masuk. Satu email hanya memiliki satu paket.
+User dapat membuat permintaan akun melalui halaman daftar. Akun baru dapat digunakan setelah Admin menyetujui permintaan dan memilih paketnya. Admin juga dapat membuat akun aktif langsung. Satu email hanya dapat memiliki satu akun dan satu paket.
 
 ## Fitur per Paket
 
@@ -93,8 +93,8 @@ docs/              SRS dan dokumentasi
 
 | ID | Kebutuhan | Paket |
 |---|---|---|
-| FR-AUT-01 | User mendaftar dan login hanya jika emailnya aktif dan sesuai paket | Semua |
-| FR-AKS-01 | Admin menambah, mengubah paket, dan menonaktifkan akses email | Semua |
+| FR-AUT-01 | User mengajukan pendaftaran dan login setelah Admin menyetujui paketnya | Semua |
+| FR-AKS-01 | Admin menyetujui/menolak pendaftaran, membuat akun, mengubah paket, dan menonaktifkan akses | Semua |
 | FR-TRX-01 | User menambah, mengubah, dan menghapus transaksi | Semua |
 | FR-SAL-01 | User melihat saldo dan riwayat | Semua |
 | FR-KAT-01 | Sistem menyediakan kategori bawaan | Semua |
@@ -116,6 +116,8 @@ docs/              SRS dan dokumentasi
 - User hanya dapat mengakses datanya sendiri.
 - Admin tidak dapat melihat data keuangan User.
 - Akses diperiksa di setiap permintaan, sehingga penonaktifan langsung berlaku.
+- Pendaftaran yang menunggu persetujuan belum dapat login; kata sandinya disimpan sebagai hash.
+- Saat Admin membuat akun langsung, kata sandi awal juga disimpan sebagai hash dan harus diberikan kepada User melalui saluran pribadi.
 
 ## Database
 
@@ -126,6 +128,7 @@ Ketiga produk memakai satu database.
 | admin | id, nama, email, password_hash |
 | akses_email | email (unik), paket, aktif, tanggal_diberikan, admin_id |
 | pengguna | id, nama, email (unik), password_hash |
+| pendaftaran_menunggu | nama, email (unik), password_hash, diajukan_pada |
 | sesi | token_hash (unik), pengguna_id/admin_id, berakhir_pada |
 | kategori | id, nama, jenis, pengguna_id (kosong = bawaan) |
 | transaksi | id, pengguna_id, kategori_id, jenis, jumlah, tanggal, catatan |
@@ -140,6 +143,8 @@ Ketiga produk memakai satu database.
 |---|---|---|
 | POST | `/api/auth/register`, `/api/auth/login`, `/api/auth/logout` | Akun dan sesi |
 | GET, POST, PATCH | `/api/admin/akses` | Kelola akses email (Admin) |
+| GET, POST, DELETE | `/api/admin/pendaftaran` | Tinjau pendaftaran (Admin) |
+| POST | `/api/admin/pengguna` | Buat akun pengguna langsung (Admin) |
 | GET, POST, PATCH, DELETE | `/api/transaksi` | Transaksi |
 | GET | `/api/saldo` | Saldo |
 | GET, POST, DELETE | `/api/kategori` | Kategori |
@@ -149,7 +154,7 @@ Ketiga produk memakai satu database.
 | GET, POST | `/api/tabungan` | Target dan setoran |
 | GET, PATCH | `/api/peringatan` | Peringatan |
 
-Endpoint autentikasi menerima JSON `nama`, `email`, dan `kataSandi` untuk pendaftaran; login menerima `email` dan `kataSandi`. Admin mengelola akses melalui JSON `email` dan `paket` (`gratis`, `standar`, atau `platinum`); PATCH juga menerima `aktif` berupa boolean. Sesi memakai cookie `httpOnly`, dan sesi User diperiksa terhadap status serta paket akses pada setiap permintaan.
+Endpoint pendaftaran menerima JSON `nama`, `email`, dan `kataSandi`. Pendaftaran masuk ke antrean Admin dan belum dapat login sampai disetujui. Admin menyetujui dengan `email` dan `paket` (`gratis`, `standar`, atau `platinum`); DELETE menolak pendaftaran berdasarkan email. Admin dapat membuat akun langsung melalui JSON `nama`, `email`, `kataSandi`, dan `paket`. Kata sandi awal harus diberikan kepada User secara pribadi. Login menerima `email` dan `kataSandi`. Sesi memakai cookie `httpOnly`, dan sesi User diperiksa terhadap status serta paket akses pada setiap permintaan.
 
 API transaksi menerima `jenis` (`pemasukan`/`pengeluaran`), nominal Rupiah bulat positif, `kategoriId`, tanggal `YYYY-MM-DD`, dan `catatan` opsional. PATCH memerlukan `id`; DELETE menerima `id` pada query string. GET dapat difilter dengan `jenis`, `bulan=YYYY-MM`, `dari` dan `hingga` (`YYYY-MM-DD`), `kategoriId`, serta `q`. API saldo menghitung semua transaksi milik User, tidak hanya bulan berjalan.
 

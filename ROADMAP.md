@@ -33,20 +33,21 @@ Roadmap ini menerjemahkan kebutuhan di [README.md](./README.md) menjadi fase imp
 
 ## Fase 2 — Autentikasi, sesi, dan administrasi akses
 
-**Tujuan:** memastikan hanya email yang diizinkan dapat menggunakan akun sesuai paketnya.
+**Tujuan:** memberi Admin kendali atas persetujuan akun dan paket yang digunakan.
 
-- [x] Implementasikan pendaftaran, login, dan logout; simpan kata sandi sebagai hash bcrypt.
+- [x] Implementasikan pengajuan pendaftaran, login, dan logout; simpan kata sandi sebagai hash bcrypt.
 - [x] Terapkan sesi menggunakan cookie `httpOnly` dan `SESSION_SECRET`.
 - [x] Implementasikan helper untuk membaca sesi dan memeriksa peran.
-- [x] Buat API dan halaman admin untuk menambah, mengubah paket, serta menonaktifkan akses email.
-- [x] Validasi bahwa satu email hanya memiliki satu paket dan pendaftaran hanya berhasil jika email aktif serta paketnya cocok.
+- [x] Buat antrean persetujuan pendaftaran dengan aksi setujui/tolak.
+- [x] Buat API dan halaman admin untuk membuat akun langsung, mengubah paket, serta menonaktifkan akses email.
+- [x] Validasi bahwa akun pending tidak dapat login dan satu email hanya memiliki satu akun/paket.
 - [x] Terapkan pemeriksaan akses pada setiap permintaan agar penonaktifan berlaku segera.
 
-**Hasil:** alur autentikasi user dan pengelolaan akses admin berfungsi.
+**Hasil:** user dapat mengajukan pendaftaran, Admin meninjau permintaan atau membuat akun aktif langsung, dan hanya akun yang disetujui dapat login.
 
-**Kriteria selesai:** email yang tidak diizinkan atau dinonaktifkan tidak dapat mendaftar/login; user tidak dapat mengakses endpoint admin; admin tidak dapat membaca data keuangan user.
+**Kriteria selesai:** pendaftaran pending tidak dapat login; user tidak dapat mengakses endpoint admin; admin tidak dapat membaca data keuangan user; kata sandi tersimpan sebagai hash.
 
-**Implementasi:** Route Handlers autentikasi memakai bcrypt dan sesi token acak yang disimpan dalam bentuk HMAC di database. Cookie sesi `httpOnly`, `SameSite=Lax`, dan `Secure` di production; pemeriksaan sesi memvalidasi ulang status/paket User. Halaman `/login`, `/register`, `/dashboard`, dan `/admin/akses` tersedia. Pengelolaan akses tidak mengembalikan data keuangan User. Migrasi sesi dan pengujian validasi input ditambahkan.
+**Implementasi:** Route Handlers autentikasi memakai bcrypt dan sesi token acak yang disimpan dalam bentuk HMAC di database. Pendaftaran baru disimpan di `pendaftaran_menunggu` dan hanya menjadi akun User setelah persetujuan Admin. Admin juga dapat membuat akun langsung dengan paket dan kata sandi awal. Cookie sesi `httpOnly`, `SameSite=Lax`, dan `Secure` di production; pemeriksaan sesi memvalidasi ulang status/paket User. Halaman `/login`, `/register`, `/dashboard`, dan `/admin/akses` tersedia.
 
 ## Fase 3 — Fitur inti keuangan (semua paket)
 
