@@ -16,6 +16,10 @@ const mocks = vi.hoisted(() => ({
   anggaranCount: vi.fn(),
 }));
 
+vi.mock('@/lib/budget-alerts', () => ({
+  sinkronkanPeringatanAnggaran: vi.fn(),
+}));
+
 vi.mock('@/lib/api-user', () => ({
   penggunaUntukApi: mocks.pengguna,
 }));
@@ -69,12 +73,13 @@ afterEach(() => {
 beforeEach(() => {
   vi.clearAllMocks();
   process.env.PRODUCT = 'standar';
-  mocks.pengguna.mockResolvedValue({ id: 'user-saat-ini' });
+  mocks.pengguna.mockResolvedValue({ id: 'user-saat-ini', paket: 'STANDAR' });
 });
 
 describe('isolasi dan paket fase 4', () => {
   it('menolak semua API berbayar dengan HTTP 403 pada paket Gratis', async () => {
     process.env.PRODUCT = 'gratis';
+    mocks.pengguna.mockResolvedValue({ id: 'user-saat-ini', paket: 'GRATIS' });
     const responses = await Promise.all([
       tambahKategori(request('POST', 'http://localhost/api/kategori', { nama: 'Lainnya', jenis: 'pengeluaran' })),
       bacaAnggaran(request('GET', 'http://localhost/api/anggaran')),
@@ -83,7 +88,7 @@ describe('isolasi dan paket fase 4', () => {
     ]);
 
     expect(responses.map((response) => response.status)).toEqual([403, 403, 403, 403]);
-    expect(mocks.pengguna).not.toHaveBeenCalled();
+    expect(mocks.pengguna).toHaveBeenCalledTimes(4);
   });
 
   it('membuat kategori dengan ID pemilik dari sesi dan menolak penghapusan milik pengguna lain', async () => {

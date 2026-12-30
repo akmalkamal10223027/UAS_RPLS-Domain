@@ -102,15 +102,17 @@ Roadmap ini menerjemahkan kebutuhan di [README.md](./README.md) menjadi fase imp
 
 **Tujuan:** memvalidasi sistem secara menyeluruh sebelum deployment.
 
-- [ ] Tambahkan pengujian unit untuk aturan bisnis, konfigurasi paket, validasi, dan perhitungan saldo.
-- [ ] Tambahkan pengujian API untuk autentikasi, otorisasi peran, kepemilikan data, serta respons 403.
-- [ ] Uji alur utama user dan admin untuk masing-masing paket.
-- [ ] Periksa penanganan input tidak valid, sesi kedaluwarsa, akses nonaktif, dan data kosong.
-- [ ] Jalankan lint, pemeriksaan tipe, seluruh tes, serta build produksi; selesaikan kegagalan sebelum rilis.
+- [x] Tambahkan pengujian unit untuk aturan bisnis, konfigurasi paket, validasi, dan perhitungan saldo.
+- [x] Tambahkan pengujian API untuk autentikasi, otorisasi peran, kepemilikan data, serta respons 403.
+- [x] Uji alur utama user dan admin untuk masing-masing paket.
+- [x] Periksa penanganan input tidak valid, sesi kedaluwarsa, akses nonaktif, dan data kosong.
+- [x] Jalankan lint, pemeriksaan tipe, seluruh tes, serta build produksi; selesaikan kegagalan sebelum rilis.
 
 **Hasil:** perilaku inti dan perbedaan paket terverifikasi secara otomatis.
 
 **Kriteria selesai:** semua pemeriksaan CI lokal lulus dan tidak ada jalur API yang melewati pemeriksaan sesi, kepemilikan, atau fitur paket.
+
+**Implementasi:** 64 tes pada 13 file mencakup validasi dan saldo, konfigurasi paket, login serta pendaftaran/approval, sesi kedaluwarsa/nonaktif, akses Admin, isolasi data, gate fitur Platinum, dan ambang peringatan. `npm run typecheck`, `npm run lint`, dan `npm run build` lulus; lint masih mengeluarkan empat warning unused di skrip `.github/modernize`.
 
 ## Fase 7 — Dokumentasi dan deployment
 

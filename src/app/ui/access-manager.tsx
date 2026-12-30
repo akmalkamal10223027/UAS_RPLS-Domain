@@ -1,6 +1,6 @@
 'use client';
 
-import { type FormEvent, useCallback, useEffect, useState } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
 
 type PaketAkses = 'gratis' | 'standar' | 'platinum';
 type AksesEmail = {
@@ -100,7 +100,7 @@ export function AccessManager() {
   const [memuat, setMemuat] = useState(true);
   const [pending, setPending] = useState(false);
 
-  const muatSemua = useCallback(async () => {
+  async function muatSemua() {
     try {
       const [daftarAkses, daftarPendaftaran] = await Promise.all([
         ambilDaftarAkses(),
@@ -114,11 +114,25 @@ export function AccessManager() {
     } finally {
       setMemuat(false);
     }
-  }, []);
+  }
 
   useEffect(() => {
-    void muatSemua();
-  }, [muatSemua]);
+    let aktif = true;
+    void Promise.all([ambilDaftarAkses(), ambilPendaftaran()])
+      .then(([daftarAkses, daftarPendaftaran]) => {
+        if (!aktif) return;
+        setAkses(daftarAkses);
+        setPendaftaran(daftarPendaftaran);
+        setError('');
+      })
+      .catch((loadError: unknown) => {
+        if (aktif) setError(loadError instanceof Error ? loadError.message : 'Data admin tidak dapat dimuat.');
+      })
+      .finally(() => {
+        if (aktif) setMemuat(false);
+      });
+    return () => { aktif = false; };
+  }, []);
 
   async function kirimPerubahanAkses(body: Record<string, unknown>) {
     setPending(true);
