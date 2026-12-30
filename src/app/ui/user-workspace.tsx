@@ -1,7 +1,9 @@
 import { UserWorkspaceFrame } from '@/app/ui/user-workspace-frame';
+import { BudgetAlerts } from '@/app/ui/budget-alerts';
 import { apakahFiturAktif, konfigurasiUntukPaket } from '@/lib/product-config';
 
 const TAUTAN_FITUR = [
+  { fitur: 'target_tabungan', href: '/tabungan', label: 'Tabungan', simbol: 'T' },
   { fitur: 'kategori_kustom', href: '/kategori', label: 'Kategori', simbol: '▦' },
   { fitur: 'anggaran', href: '/anggaran', label: 'Anggaran', simbol: '◎' },
   { fitur: 'grafik', href: '/laporan', label: 'Laporan', simbol: '▥' },
@@ -34,6 +36,7 @@ export function UserWorkspace({ nama, paket, children }: Props) {
       paket={PAKET[paketConfig] ?? paket}
       tautan={tautan}
     >
+      {apakahFiturAktif(config, 'peringatan') && <BudgetAlerts />}
       {children}
     </UserWorkspaceFrame>
   );

@@ -87,14 +87,16 @@ Roadmap ini menerjemahkan kebutuhan di [README.md](./README.md) menjadi fase imp
 **Tujuan:** melengkapi fitur khusus Platinum.
 
 - [x] Implementasikan ekspor laporan PDF untuk paket Platinum.
-- [ ] Implementasikan target tabungan dan pencatatan setoran.
-- [ ] Pastikan setoran tabungan tidak mengubah saldo transaksi.
-- [ ] Implementasikan peringatan anggaran saat pemakaian mencapai 80% dan 100%, termasuk daftar dan penandaan sudah dibaca.
-- [ ] Periksa bahwa fitur Platinum tersembunyi dan ditolak di API pada paket Gratis dan Standar.
+- [x] Implementasikan target tabungan dan pencatatan setoran.
+- [x] Pastikan setoran tabungan tidak mengubah saldo transaksi.
+- [x] Implementasikan peringatan anggaran saat pemakaian mencapai 80% dan 100%, termasuk daftar dan penandaan sudah dibaca.
+- [x] Periksa bahwa fitur Platinum tersembunyi dan ditolak di API pada paket Gratis dan Standar.
 
 **Hasil:** fitur Platinum lengkap tanpa mengubah perhitungan saldo dan transaksi inti.
 
 **Kriteria selesai:** PDF memuat laporan yang benar; target dan setoran terisolasi per user; peringatan muncul pada ambang yang ditentukan dan tidak bocor lintas user.
+
+**Implementasi:** halaman /tabungan dan API target/setoran membatasi seluruh data ke User aktif dan hanya mengizinkan paket Platinum. Setoran disimpan terpisah dari transaksi sehingga saldo inti tidak berubah. Peringatan 80%/100% dibuat idempoten saat daftar dibuka, terikat pada anggaran milik User, dan dapat ditandai sudah dibaca; fitur Platinum disembunyikan melalui konfigurasi paket dan Route Handlers mengembalikan 403 untuk paket lain.
 
 ## Fase 6 — Integrasi, pengujian, dan keamanan aplikasi
 

@@ -12,6 +12,7 @@ import { rentangDariParameter } from '@/lib/report-period';
 import { rentangDariBulan } from '@/lib/report-period';
 import { validasiJumlah } from '@/lib/transaction-validation';
 import { prisma } from '@/lib/prisma';
+import { sinkronkanPeringatanAnggaran } from '@/lib/budget-alerts';
 
 function periodeDariInput(bulan: unknown, tahun: unknown): {
   bulan: number;
@@ -85,6 +86,7 @@ export async function GET(request: Request) {
   }
 
   const [tahun, bulan] = rentang.rentang.kode.split('-').map(Number);
+  await sinkronkanPeringatanAnggaran(pengguna.id, rentang.rentang.kode);
   type AnggaranTerpilih = Pick<ModelAnggaran, 'id' | 'kategoriId' | 'bulan' | 'tahun' | 'batasNominal'> & {
     kategori: { id: string; nama: string };
   };
