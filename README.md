@@ -4,7 +4,7 @@ Lini Produk Aplikasi Pencatat Keuangan Pribadi Berbasis Web dengan Paket Gratis,
 
 DompetKu membantu pengguna mencatat pemasukan dan pengeluaran serta memantau saldo. Satu aplikasi melayani paket Gratis, Standar, dan Platinum secara bersamaan; paket setiap akun disimpan pada akses akun di database.
 
-> **Status:** Fase 0–4 telah diimplementasikan: fondasi produk, autentikasi, administrasi akses email, transaksi, anggaran, laporan, dan ekspor CSV. Migrasi database lokal dan deployment belum diverifikasi.
+> **Status:** Fase 0–6 selesai pada kode lokal; database PostgreSQL produksi, deployment Vercel, dan smoke test produksi masih menunggu setup akun.
 
 ## Anggota Kelompok 3 (IF - VIII - A)
 
@@ -16,11 +16,9 @@ DompetKu membantu pengguna mencatat pemasukan dan pengeluaran serta memantau sal
 
 ## Link Produk
 
-| Konfigurasi | File | Link |
+| Produk | Paket akun | Link |
 |---|---|---|
-| Gratis | `config/gratis.json` | Belum tersedia |
-| Standar | `config/standar.json` | Belum tersedia |
-| Platinum | `config/platinum.json` | Belum tersedia |
+| DompetKu (satu aplikasi) | Gratis, Standar, Platinum | Belum dideploy |
 
 ## Peran Pengguna
 
@@ -46,7 +44,7 @@ User dapat membuat permintaan akun melalui halaman daftar. Akun baru dapat digun
 | Target tabungan | - | - | ✓ |
 | Peringatan anggaran | - | - | ✓ |
 
-## Teknologi (usulan)
+## Teknologi
 
 | Bagian | Pilihan |
 |---|---|
@@ -151,7 +149,8 @@ Ketiga produk memakai satu database.
 | GET, POST | `/api/anggaran` | Anggaran |
 | GET | `/api/laporan` | Ringkasan dan agregasi grafik |
 | GET | `/api/laporan/csv` | Ekspor laporan CSV |
-| GET, POST | `/api/tabungan` | Target dan setoran |
+| GET, POST, DELETE | `/api/tabungan` | Target tabungan |
+| POST | `/api/tabungan/[targetId]/setoran` | Setoran tabungan (Platinum) |
 | GET, PATCH | `/api/peringatan` | Peringatan |
 
 Endpoint pendaftaran menerima JSON `nama`, `email`, dan `kataSandi`. Pendaftaran masuk ke antrean Admin dan belum dapat login sampai disetujui. Admin menyetujui dengan `email` dan `paket` (`gratis`, `standar`, atau `platinum`); DELETE menolak pendaftaran berdasarkan email. Admin dapat membuat akun langsung melalui JSON `nama`, `email`, `kataSandi`, dan `paket`. Kata sandi awal harus diberikan kepada User secara pribadi. Login menerima `email` dan `kataSandi`. Sesi memakai cookie `httpOnly`, dan sesi User diperiksa terhadap status serta paket akses pada setiap permintaan.
@@ -166,47 +165,11 @@ Kategori buatan menerima `nama` (maksimal 40 karakter) dan `jenis`; kategori yan
 
 ## Menjalankan Secara Lokal
 
-Kebutuhan: Node.js versi LTS dan PostgreSQL. Perintah ini berlaku setelah kode dibuat.
+Ikuti [panduan setup lokal](docs/setup-lokal.md) untuk instalasi, konfigurasi `.env`, migrasi, seed Admin awal, dan pemeriksaan proyek. Ringkasnya: siapkan PostgreSQL, salin `.env.example` menjadi `.env`, isi variabel, jalankan `npm ci`, `npm run db:validate`, `npm run db:deploy`, `npm run db:seed`, lalu `npm run dev`. Jangan commit `.env`.
 
-```bash
-git clone URL_REPOSITORI
-cd dompetku
-npm install
-cp .env.example .env
-npm run db:validate
-npm run db:migrate
-npm run db:seed
-npm run dev
-```
+## Deployment
 
-Isi `.env`:
-
-```env
-DATABASE_URL=postgresql://user:password@localhost:5432/dompetku
-SESSION_SECRET=ganti_dengan_teks_acak
-PRODUCT=gratis
-ADMIN_INITIAL_NAME=Admin DompetKu
-ADMIN_INITIAL_EMAIL=admin@dompetku.test
-ADMIN_INITIAL_PASSWORD=ganti_dengan_kata_sandi_acak_minimal_12_karakter
-```
-
-Seed membuat admin awal dari tiga variabel `ADMIN_INITIAL_*` dan kategori bawaan pemasukan/pengeluaran. Kata sandi admin di-hash dengan bcrypt. Seed dapat diulang; kata sandi admin yang sudah ada tidak ditimpa. Gunakan kredensial awal yang hanya diketahui tim.
-
-`PRODUCT` memvalidasi konfigurasi dasar dan menampilkan halaman fondasi `/`; fitur akun yang sudah login mengikuti paket pada akses akun masing-masing. Karena itu pengguna dengan paket berbeda dapat memakai aplikasi yang sama tanpa mengganti `PRODUCT`. Jangan commit file `.env`.
-
-## Deployment (rencana)
-
-**Railway (database)**
-
-1. Buat proyek baru dan tambahkan PostgreSQL.
-2. Salin URL koneksi publik (`DATABASE_PUBLIC_URL`). URL internal tidak bisa diakses dari Vercel.
-3. Dari komputer lokal, pakai URL itu sebagai `DATABASE_URL`, lalu jalankan `npx prisma migrate deploy` dan `npx prisma db seed`.
-
-**Vercel (aplikasi)**
-
-Impor repositori sebagai satu proyek aplikasi dan gunakan satu PostgreSQL bersama. Admin memilih paket tiap pengguna dari dashboard; konfigurasi fiturnya dimuat dari `config/<paket>.json` berdasarkan akses akun.
-
-Proyek memerlukan `DATABASE_URL` (URL publik Railway), `SESSION_SECRET`, dan `PRODUCT` yang valid untuk halaman fondasi.
+Petunjuk deployment satu proyek Vercel dengan PostgreSQL Railway, urutan migrasi/seed, environment variables, dan checklist smoke test ada di [panduan deployment](docs/arsitektur/deployment.md). URL produksi belum tersedia.
 
 ## Akun Demo (rencana)
 
@@ -219,12 +182,6 @@ Akun ini belum aktif. Kata sandi akan dicantumkan setelah deployment.
 | User | standar@dompetku.test | Standar |
 | User | platinum@dompetku.test | Platinum |
 
-## Isi Folder `docs/` (rencana)
+## Dokumentasi
 
-| Path | Isi |
-|---|---|
-| `docs/SRS.pdf` | Spesifikasi kebutuhan perangkat lunak |
-| `docs/arsitektur/` | Diagram komponen atau deployment dan teknologi |
-| `docs/planning/` | Rencana iterasi, pembagian tugas, dan progres |
-| `docs/api/` | Dokumentasi API atau modul utama |
-| `docs/penggunaan-ai/` | Model, tools, prompt, verifikasi, dan refleksi |
+Lihat [indeks dokumentasi](docs/README.md) untuk setup lokal, API, arsitektur, deployment, panduan pengguna, dan catatan penggunaan AI.

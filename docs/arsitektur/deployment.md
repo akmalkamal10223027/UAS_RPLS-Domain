@@ -1,58 +1,73 @@
-# Deployment — Vercel + Railway
+# Deployment Vercel + Railway
 
-Satu repositori menghasilkan tiga deployment Vercel (`gratis`, `standar`, `platinum`) yang berbagi satu PostgreSQL di Railway. Panduan ini menyiapkan fondasi pada Fase 0; langkah migrasi, seed, dan smoke test fitur menyusul pada Fase 7.
+DompetKu memakai satu proyek Vercel dan satu PostgreSQL Railway untuk akun Gratis, Standar, dan Platinum. Paket fitur diambil dari akses setiap akun (`akses_email.paket`), jadi tidak perlu tiga proyek Vercel atau tiga environment `PRODUCT`.
 
-## 1. Railway — PostgreSQL
+## 1. Siapkan PostgreSQL Railway
 
-1. Buat proyek baru, tambahkan layanan **PostgreSQL**.
-2. Di tab **Connect**, salin **Public Network URL** (`DATABASE_PUBLIC_URL`). URL `*.railway.internal` hanya bisa diakses dari dalam Railway dan **tidak bisa** dipakai Vercel.
-3. Simpan URL publik itu sebagai `DATABASE_URL` di tiap proyek Vercel. Jika koneksi menuntut TLS, pastikan parameter `sslmode=require` ada pada URL.
-4. Migrasi dan seed dijalankan dari komputer lokal dengan URL publik yang sama (`DATABASE_URL=... npm run db:deploy`), bukan dari build Vercel.
+1. Buat proyek Railway dan tambahkan layanan PostgreSQL.
+2. Database Railway privat secara default. Aktifkan **Public Access/TCP Proxy** pada layanan database agar komputer lokal dan Vercel di luar proyek Railway dapat terhubung.
+3. Salin `DATABASE_PUBLIC_URL` yang dibuat Railway. Pakai URL ini sebagai `DATABASE_URL` di Vercel dan pada shell lokal ketika menjalankan migrasi/seed produksi. Jangan gunakan URL internal `*.railway.internal` dari Vercel.
+4. Simpan URL dengan aman. Public TCP Proxy membuka database ke jaringan publik dan dapat menimbulkan biaya egress; batasi penggunaan kredensial dan rotasi jika pernah terpapar.
 
-## 2. Vercel — tiga proyek dari satu repositori
+## 2. Terapkan schema dan seed dengan urutan aman
 
-Impor repositori yang sama tiga kali dengan nama proyek berbeda:
+Sebelum migrasi pertama, periksa project/environment Railway dan buat backup/snapshot database. Di komputer operator, gunakan `.env` lokal yang tidak di-commit:
 
-| Proyek | `PRODUCT` |
+```env
+DATABASE_URL=<DATABASE_PUBLIC_URL dari Railway>
+ADMIN_INITIAL_NAME=<nama admin awal>
+ADMIN_INITIAL_EMAIL=<email admin tim>
+ADMIN_INITIAL_PASSWORD=<kata sandi unik minimal 12 karakter>
+```
+
+Jalankan dari root repository:
+
+```powershell
+npm ci
+npm run db:validate
+npm run db:deploy
+npm run db:seed
+npx prisma migrate status
+```
+
+`db:deploy` hanya menerapkan migrasi yang sudah dicatat. Jangan menjalankan `db:migrate` terhadap database produksi. Seed membuat Admin awal dan kategori bawaan secara idempoten; seed tidak mereset kata sandi Admin yang telah ada. Verifikasi Admin dapat masuk, lalu hapus nilai `ADMIN_INITIAL_*` dari environment operator. Jangan pernah menaruh ketiga variabel itu di Vercel.
+
+## 3. Impor ke Vercel
+
+1. Impor repository GitHub sebagai **satu** proyek Vercel. Framework Next.js terdeteksi otomatis; gunakan root directory repository dan perintah build default `npm run build`.
+2. Atur environment variables untuk Production dan Preview sesuai kebutuhan:
+
+| Variable | Nilai |
 |---|---|
-| `dompetku-gratis` | `gratis` |
-| `dompetku-standar` | `standar` |
-| `dompetku-platinum` | `platinum` |
+| `DATABASE_URL` | URL publik Railway yang disalin di langkah 1 |
+| `SESSION_SECRET` | Rahasia acak sekurangnya 32 byte; buat nilai berbeda untuk Production dan Preview |
+| `PRODUCT` | Salah satu konfigurasi valid, misalnya `gratis`; ini memvalidasi konfigurasi awal aplikasi, bukan paket akses akun |
 
-Pengaturan build (terdeteksi otomatis, tetap diperiksa):
+Jangan gunakan prefix `NEXT_PUBLIC_` pada rahasia. Environment variables dikelola di pengaturan proyek Vercel; deployment baru diperlukan setelah nilainya diubah. Vercel mendeteksi Next.js dan mengatur build Next.js tanpa `vercel.json` khusus.
 
-| Pengaturan | Nilai | Alasan |
-|---|---|---|
-| Framework Preset | Next.js | App Router |
-| Install Command | `npm install` | Menjalankan `postinstall` → `prisma generate` agar klien Prisma tersedia di serverless |
-| Build Command | `npm run build` | Memvalidasi `PRODUCT` lewat `src/instrumentation.ts` saat server mulai |
-| Root Directory | `.` | Satu basis kode untuk semua paket |
+## 4. Buat akses Admin dan akun paket
 
-Variabel lingkungan per proyek:
+Setelah deploy, masuk sebagai Admin yang dibuat oleh seed. Admin dapat menyetujui pendaftaran dengan paket yang dipilih atau membuat akun langsung dari `/admin/akses`. Buat satu User uji untuk setiap paket. Ketiga paket mengakses URL aplikasi yang sama; navigasi dan API mengecek paket dari database.
 
-| Nama | Nilai |
-|---|---|
-| `DATABASE_URL` | `DATABASE_PUBLIC_URL` dari Railway |
-| `SESSION_SECRET` | String acak ≥ 32 karakter, **berbeda** di tiap proyek |
-| `PRODUCT` | `gratis` / `standar` / `platinum` sesuai tabel di atas |
+## 5. Smoke test produksi
 
-Buat `SESSION_SECRET` dengan `openssl rand -base64 32`. Jangan commit `.env`; gunakan `.env.example` sebagai templat.
+Catat hasil dan tanggal pemeriksaan sebelum menyatakan deployment siap:
 
-## 3. Invarians yang harus dijaga
+- [ ] URL Production membuka halaman login dan aset aplikasi.
+- [ ] Admin dapat masuk, membaca antrean, membuat User, mengubah paket, dan menonaktifkan akses.
+- [ ] User Gratis dapat masuk, mencatat transaksi, dan melihat saldo.
+- [ ] User Standar juga dapat memakai kategori, anggaran, laporan, dan CSV.
+- [ ] User Platinum juga dapat memakai PDF, tabungan, setoran, dan peringatan anggaran.
+- [ ] Dengan akun Gratis/Standar, URL halaman Platinum tidak tersedia dan API fitur Platinum membalas `403`.
+- [ ] Data satu User tidak muncul untuk User lain; menonaktifkan akses membuat sesi User ditolak.
+- [ ] Log Vercel tidak berisi kredensial; `.env` tidak terlacak oleh Git.
 
-- **`PRODUCT` mengatur fitur yang diekspos deployment, `akses_email.paket` menentukan paket User.** Keduanya harus cocok: email yang diberi paket `platinum` oleh Admin hanya boleh masuk ke deployment `dompetku-platinum`. Pengecekan ini diterapkan penuh pada Fase 2 (`FR-AUT-01`).
-- Satu database bersama berarti satu email hanya memiliki satu entri `akses_email`; tidak ada duplikasi akun lintas paket.
-- `src/instrumentation.ts` memanggil `konfigurasiAktif()` saat startup. Jika `PRODUCT` salah atau konfigurasi melanggar aturan dependensi (`peringatan` butuh `anggaran`, `ekspor_pdf` butuh `grafik`), proses gagal lebih awal daripada melayani halaman yang setengah aktif.
-- Hash kata sandi memakai `bcryptjs` (implementasi bcrypt murni JavaScript) agar tidak bergantung pada biner native saat build serverless Vercel. Fase 2 memakai paket ini untuk `password_hash`.
+## Batasan status saat ini
 
-## 4. Smoke check Fase 0
+Dokumen ini menjelaskan langkah deployment, tetapi belum ada URL produksi, database Railway, environment Vercel, backup produksi, atau smoke test deployment di repository. Jangan menandai layanan aktif sebelum pemilik akun membuat resource, menaruh rahasia, menjalankan migrasi/seed, dan mencatat hasil checklist.
 
-Setelah ketiga proyek terdeploy, buka `/` pada tiap URL dan pastikan:
+## Rujukan provider
 
-| URL | Paket aktif | Fitur opsional aktif |
-|---|---|---|
-| `dompetku-gratis` | Gratis | 0 dari 7 |
-| `dompetku-standar` | Standar | 4 dari 7 |
-| `dompetku-platinum` | Platinum | 7 dari 7 |
-
-Halaman `/` pada Fase 0 adalah penanda konfigurasi, bukan antarmuka final.
+- [Railway PostgreSQL dan koneksi eksternal](https://docs.railway.com/databases/postgresql)
+- [Vercel: deploy Next.js](https://vercel.com/docs/frameworks/full-stack/nextjs)
+- [Vercel: environment variables](https://vercel.com/docs/environment-variables)

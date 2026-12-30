@@ -118,17 +118,19 @@ Roadmap ini menerjemahkan kebutuhan di [README.md](./README.md) menjadi fase imp
 
 **Tujuan:** merilis tiga produk dari satu repositori dengan database bersama.
 
-- [ ] Lengkapi panduan setup lokal, variabel lingkungan, migrasi, seed, dan pilihan `PRODUCT`.
-- [ ] Dokumentasikan API, arsitektur, dan panduan penggunaan; siapkan isi `docs/` sesuai README.
+- [x] Lengkapi panduan setup lokal, variabel lingkungan, migrasi, seed, dan pilihan `PRODUCT`.
+- [x] Dokumentasikan API, arsitektur, dan panduan penggunaan; siapkan isi `docs/` sesuai README.
 - [ ] Buat PostgreSQL di Railway dan siapkan `DATABASE_URL` yang dapat diakses aplikasi Vercel.
 - [ ] Terapkan migrasi dan seed awal pada database produksi dengan prosedur yang aman.
 - [ ] Deploy satu proyek Vercel yang melayani akun Gratis, Standar, dan Platinum berdasarkan paket akses masing-masing.
 - [ ] Atur `SESSION_SECRET` terpisah/kuat dan rahasia lain melalui pengaturan environment platform; jangan commit `.env`.
 - [ ] Jalankan smoke test untuk login, akses paket, transaksi, serta endpoint fitur berbayar pada setiap deployment.
 
-**Hasil:** tiga deployment aktif dengan satu basis kode dan database bersama.
+**Hasil:** satu deployment aktif melayani akun Gratis, Standar, dan Platinum dengan satu database bersama.
 
-**Kriteria selesai:** ketiga URL produk dapat diakses; konfigurasi paket tiap deployment benar; smoke test lulus dan tidak ada rahasia di repositori.
+**Kriteria selesai:** URL aplikasi dapat diakses; smoke test tiap paket lulus dan fitur mengikuti akses akun; tidak ada rahasia di repositori.
+
+**Implementasi lokal:** panduan setup, API, arsitektur, deployment Vercel/Railway, panduan pengguna, dan template catatan penggunaan AI tersedia di `docs/`. Konfigurasi Prisma sekarang mendaftarkan seed `tsx prisma/seed.ts`; README sudah mengikuti rancangan satu aplikasi Vercel dengan paket yang diperiksa per akun. Resource Railway/Vercel, migrasi dan seed produksi, serta smoke test deployment belum dilakukan karena kredensial dan environment produksi belum tersedia.
 
 ## Urutan dependensi
 
